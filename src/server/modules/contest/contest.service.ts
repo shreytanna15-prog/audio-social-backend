@@ -10,6 +10,7 @@ import { prisma } from "@/server/config/prisma";
 import { publicUrl } from "@/server/config/r2";
 import { AppError } from "@/server/utils/global-error";
 import { walletService } from "@/server/modules/wallet/wallet.service";
+import { notificationService } from "@/server/modules/notification/notification.service";
 import {
     deriveContestPhase,
     isContestLockingTracks,
@@ -54,6 +55,8 @@ export type ContestDetailDto = ContestSummaryDto & {
     hasEntered: boolean;
     hasVoted: boolean;
     myEntryId: string | null;
+    /** Present for the winning viewer once results are settled. */
+    myWin: { place: 1 | 2 | 3; coins: number } | null;
 };
 
 export type ContestEntryDto = {
@@ -83,6 +86,12 @@ export type EligibleTrackDto = {
     coverUrl: string | null;
     genres: string[];
     publishedAt: string | null;
+};
+
+export type ContestWinDto = {
+    contestId: string;
+    title: string;
+    place: 1 | 2 | 3;
 };
 
 type RankedEntry = {
@@ -567,11 +576,25 @@ class ContestService {
             now
         );
 
+        let myWin: ContestDetailDto["myWin"] = null;
+        if (
+            myEntry &&
+            summary.phase === "closed" &&
+            contest.winnersConfirmedAt
+        ) {
+            const ranked = await this.loadRankedEntries(contest);
+            const mine = ranked.find((r) => r.entry.userId === userId);
+            if (mine && mine.placeBand != null && mine.prizeCoins > 0) {
+                myWin = { place: mine.placeBand, coins: mine.prizeCoins };
+            }
+        }
+
         return {
             ...summary,
             hasEntered: myEntry != null,
             hasVoted: myVote != null,
             myEntryId: myEntry?.id ?? null,
+            myWin,
         };
     }
 
@@ -852,6 +875,78 @@ class ContestService {
         return { entryId: entry.id };
     }
 
+    public async listPublicWins(userId: string): Promise<ContestWinDto[]> {
+        const transactions = await prisma.coinTransaction.findMany({
+            where: {
+                userId,
+                type: CoinTransactionType.CONTEST_REWARD,
+            },
+            select: {
+                referenceId: true,
+                description: true,
+            },
+            orderBy: { createdAt: "desc" },
+        });
+
+        if (transactions.length === 0) return [];
+
+        const contestIds = new Set<string>();
+        const parsed = transactions.map((tx) => {
+            const refMatch = /^contest:([^:]+):entry:/.exec(
+                tx.referenceId ?? ""
+            );
+            const contestId = refMatch?.[1] ?? null;
+            if (contestId) contestIds.add(contestId);
+            const placeMatch = /\(place (\d+)\)/.exec(tx.description);
+            const place = placeMatch ? Number(placeMatch[1]) : null;
+            return { contestId, place };
+        });
+
+        if (contestIds.size === 0) return [];
+
+        const contests = await prisma.contest.findMany({
+            where: { id: { in: [...contestIds] } },
+            select: {
+                id: true,
+                title: true,
+                voteEndAt: true,
+                resultsVisibleDays: true,
+                cancelledAt: true,
+                winnersConfirmedAt: true,
+            },
+        });
+        const byId = new Map(contests.map((c) => [c.id, c]));
+
+        const now = new Date();
+        const wins: ContestWinDto[] = [];
+        for (const p of parsed) {
+            if (
+                !p.contestId ||
+                p.place == null ||
+                p.place < 1 ||
+                p.place > 3
+            ) {
+                continue;
+            }
+            const contest = byId.get(p.contestId);
+            if (!contest) continue;
+            if (contest.cancelledAt || !contest.winnersConfirmedAt) continue;
+            const visibleUntil = new Date(
+                contest.voteEndAt.getTime() +
+                    contest.resultsVisibleDays * 24 * 60 * 60 * 1000
+            );
+            if (now >= visibleUntil) continue;
+            wins.push({
+                contestId: contest.id,
+                title: contest.title,
+                place: p.place as 1 | 2 | 3,
+            });
+        }
+
+        wins.sort((a, b) => a.place - b.place);
+        return wins;
+    }
+
     public async assertTrackNotContestLocked(trackId: string): Promise<void> {
         const locked = await this.activeContestTrackIds([trackId]);
         if (locked.has(trackId)) {
@@ -924,12 +1019,26 @@ class ContestService {
                 description: `Contest reward: ${contest.title} (place ${row.placeBand})`,
                 referenceId: `contest:${contest.id}:entry:${row.entry.id}`,
             });
+
+            await notificationService.notifyContestWin({
+                recipientId: row.entry.userId,
+                contestId: contest.id,
+                place: row.placeBand!,
+                coins: row.prizeCoins,
+            });
         }
 
         await prisma.contest.update({
             where: { id: contest.id },
             data: { winnersConfirmedAt: new Date() },
         });
+
+        // Results-out to every participant (entrants). Best-effort; must not
+        // fail the payout that already succeeded above.
+        await notificationService.notifyContestResults(
+            contest.id,
+            ranking.map((r) => r.entry.userId)
+        );
     }
 
     private async loadRankedEntries(contest: Contest): Promise<RankedEntry[]> {

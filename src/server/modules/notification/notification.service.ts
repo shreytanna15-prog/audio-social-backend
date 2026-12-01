@@ -24,13 +24,21 @@ export type NotificationTrackSummary = {
     coverUrl: string | null;
 };
 
+export type NotificationContestSummary = {
+    id: string;
+    title: string;
+};
+
 export type NotificationItem = {
     id: string;
     type: NotificationType;
     createdAt: string;
     readAt: string | null;
-    actor: NotificationActor;
+    actor: NotificationActor | null;
     track: NotificationTrackSummary | null;
+    contest: NotificationContestSummary | null;
+    place: number | null;
+    coins: number | null;
 };
 
 export type NotificationPage = {
@@ -48,30 +56,108 @@ export type MarkReadResult = {
 
 export type CreateNotificationInput = {
     recipientId: string;
-    actorId: string;
+    actorId?: string | null;
     type: NotificationType;
     trackId?: string | null;
     commentId?: string | null;
+    contestId?: string | null;
+    place?: number | null;
+    coins?: number | null;
 };
 
 class NotificationService {
     public async createQuietly(
         input: CreateNotificationInput
     ): Promise<void> {
-        if (input.recipientId === input.actorId) return;
+        if (input.actorId && input.recipientId === input.actorId) return;
 
         try {
             await prisma.notification.create({
                 data: {
                     recipientId: input.recipientId,
-                    actorId: input.actorId,
+                    actorId: input.actorId ?? null,
                     type: input.type,
                     trackId: input.trackId ?? null,
                     commentId: input.commentId ?? null,
+                    contestId: input.contestId ?? null,
+                    place: input.place ?? null,
+                    coins: input.coins ?? null,
                 },
             });
         } catch {
-            // Fan-out must not fail the primary action (like / follow / comment).
+            // Fan-out must not fail the primary action (like / follow / comment / payout).
+        }
+    }
+
+    /**
+     * Notify each participant that contest results are out (best-effort, deduped
+     * per contest+recipient). Winners also receive a separate CONTEST_WON item.
+     */
+    public async notifyContestResults(
+        contestId: string,
+        participantIds: string[]
+    ): Promise<void> {
+        const unique = [...new Set(participantIds)];
+        for (const recipientId of unique) {
+            try {
+                const existing = await prisma.notification.findFirst({
+                    where: {
+                        recipientId,
+                        type: NotificationType.CONTEST_RESULTS_OUT,
+                        contestId,
+                    },
+                    select: { id: true },
+                });
+                if (existing) continue;
+
+                await prisma.notification.create({
+                    data: {
+                        recipientId,
+                        actorId: null,
+                        type: NotificationType.CONTEST_RESULTS_OUT,
+                        contestId,
+                    },
+                });
+            } catch {
+                // Best-effort; must not fail payout.
+            }
+        }
+    }
+
+    /**
+     * Notify a single winner that coins were credited (best-effort, deduped per
+     * contest+recipient+place).
+     */
+    public async notifyContestWin(params: {
+        recipientId: string;
+        contestId: string;
+        place: number;
+        coins: number;
+    }): Promise<void> {
+        try {
+            const existing = await prisma.notification.findFirst({
+                where: {
+                    recipientId: params.recipientId,
+                    type: NotificationType.CONTEST_WON,
+                    contestId: params.contestId,
+                    place: params.place,
+                },
+                select: { id: true },
+            });
+            if (existing) return;
+
+            await prisma.notification.create({
+                data: {
+                    recipientId: params.recipientId,
+                    actorId: null,
+                    type: NotificationType.CONTEST_WON,
+                    contestId: params.contestId,
+                    place: params.place,
+                    coins: params.coins,
+                },
+            });
+        } catch {
+            // Best-effort; must not fail payout.
         }
     }
 
@@ -138,6 +224,12 @@ class NotificationService {
                         coverPath: true,
                     },
                 },
+                contest: {
+                    select: {
+                        id: true,
+                        title: true,
+                    },
+                },
             },
         });
 
@@ -155,12 +247,14 @@ class NotificationService {
                     type: row.type,
                     createdAt: row.createdAt.toISOString(),
                     readAt: row.readAt?.toISOString() ?? null,
-                    actor: {
-                        id: row.actor.id,
-                        username: row.actor.username,
-                        name: row.actor.name,
-                        avatarUrl: publicUrl(row.actor.avatarPath),
-                    },
+                    actor: row.actor
+                        ? {
+                              id: row.actor.id,
+                              username: row.actor.username,
+                              name: row.actor.name,
+                              avatarUrl: publicUrl(row.actor.avatarPath),
+                          }
+                        : null,
                     track: row.track
                         ? {
                               id: row.track.id,
@@ -168,6 +262,14 @@ class NotificationService {
                               coverUrl,
                           }
                         : null,
+                    contest: row.contest
+                        ? {
+                              id: row.contest.id,
+                              title: row.contest.title,
+                          }
+                        : null,
+                    place: row.place ?? null,
+                    coins: row.coins ?? null,
                 } satisfies NotificationItem;
             })
         );

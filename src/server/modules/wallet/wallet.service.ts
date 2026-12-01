@@ -20,6 +20,9 @@ export type CoinTransactionDto = {
     referenceId: string | null;
     createdAt: string;
     userId?: string;
+    /** CONTEST_REWARD only: contest name + winning place band. */
+    contestTitle?: string;
+    place?: number;
 };
 
 export type WalletDto = {
@@ -185,7 +188,7 @@ class WalletService {
 
         return {
             balance: user.coinBalance,
-            transactions: transactions.map((row) => toTransactionDto(row)),
+            transactions: await this.toDtoWithContest(transactions, false),
             nextCursor,
         };
     }
@@ -203,11 +206,53 @@ class WalletService {
         });
 
         return {
-            transactions: transactions.map((row) =>
-                toTransactionDto(row, true)
-            ),
+            transactions: await this.toDtoWithContest(transactions, true),
             nextCursor,
         };
+    }
+
+    private async toDtoWithContest(
+        rows: CoinTransaction[],
+        includeUserId: boolean
+    ): Promise<CoinTransactionDto[]> {
+        const contestIds = new Set<string>();
+        for (const row of rows) {
+            if (row.type !== CoinTransactionType.CONTEST_REWARD) continue;
+            const match = /^contest:([^:]+):entry:/.exec(row.referenceId ?? "");
+            if (match?.[1]) contestIds.add(match[1]);
+        }
+
+        const titles = new Map<string, string>();
+        if (contestIds.size > 0) {
+            const contests = await prisma.contest.findMany({
+                where: { id: { in: [...contestIds] } },
+                select: { id: true, title: true },
+            });
+            for (const contest of contests) {
+                titles.set(contest.id, contest.title);
+            }
+        }
+
+        return rows.map((row) => {
+            const base = toTransactionDto(row, includeUserId);
+            if (row.type !== CoinTransactionType.CONTEST_REWARD) return base;
+
+            const refMatch = /^contest:([^:]+):entry:/.exec(
+                row.referenceId ?? ""
+            );
+            const contestId = refMatch?.[1];
+            const placeMatch = /\(place (\d+)\)/.exec(row.description);
+            const place = placeMatch ? Number(placeMatch[1]) : null;
+            const contestTitle = contestId
+                ? titles.get(contestId)
+                : undefined;
+
+            return {
+                ...base,
+                ...(contestTitle ? { contestTitle } : {}),
+                ...(place ? { place } : {}),
+            };
+        });
     }
 
     private async listPage(params: {

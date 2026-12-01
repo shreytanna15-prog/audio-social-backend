@@ -24,6 +24,10 @@ export const QUERY_REGISTRY = {
             ["admin", "contests", "list", params] as const,
         detail: (id: string) => ["admin", "contests", id] as const,
     },
+    coins: {
+        transactions: (params?: Record<string, unknown>) =>
+            ["admin", "coins", "transactions", params] as const,
+    },
 } as const;
 
 export const MUTATION_REGISTRY = {
@@ -36,5 +40,8 @@ export const MUTATION_REGISTRY = {
         update: ["admin", "contests", "update"] as const,
         cancel: ["admin", "contests", "cancel"] as const,
         confirmWinners: ["admin", "contests", "confirm-winners"] as const,
+    },
+    coins: {
+        grant: ["admin", "coins", "grant"] as const,
     },
 } as const;

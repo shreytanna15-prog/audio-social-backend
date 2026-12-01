@@ -20,11 +20,23 @@ const RESULTS_DAYS = [5, 10, 15, 20, 25, 30] as const;
 
 const formSchema = z
     .object({
-        title: z.string().trim().min(1).max(120),
-        description: z.string().trim().min(1).max(5000),
-        rules: z.string().trim().min(1).max(10000),
+        title: z
+            .string()
+            .trim()
+            .min(1, "Please enter a title")
+            .max(120),
+        description: z
+            .string()
+            .trim()
+            .min(1, "Please enter a description")
+            .max(5000),
+        rules: z.string().trim().min(1, "Please enter contest rules").max(10000),
         genreIds: z.array(z.string()).min(1).max(5),
-        prizeNote: z.string().trim().min(1).max(2000),
+        prizeNote: z
+            .string()
+            .trim()
+            .min(1, "Please enter a prize note")
+            .max(2000),
         placementMode: z.enum(["FIRST", "TOP_THREE"]),
         payoutMode: z.enum(["MANUAL", "AUTO"]),
         prizeCoinsFirst: z.number().int().min(0),
@@ -233,6 +245,11 @@ export function ContestForm({
                             disabled={fieldDisabled}
                             {...form.register("description")}
                         />
+                        {form.formState.errors.description ? (
+                            <p className="text-xs text-destructive">
+                                {form.formState.errors.description.message}
+                            </p>
+                        ) : null}
                     </div>
 
                     <div className="space-y-2">
@@ -242,6 +259,11 @@ export function ContestForm({
                             disabled={fieldDisabled}
                             {...form.register("rules")}
                         />
+                        {form.formState.errors.rules ? (
+                            <p className="text-xs text-destructive">
+                                {form.formState.errors.rules.message}
+                            </p>
+                        ) : null}
                     </div>
 
                     <div className="space-y-2">
@@ -284,6 +306,11 @@ export function ContestForm({
                             id="prizeNote"
                             {...form.register("prizeNote")}
                         />
+                        {form.formState.errors.prizeNote ? (
+                            <p className="text-xs text-destructive">
+                                {form.formState.errors.prizeNote.message}
+                            </p>
+                        ) : null}
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">

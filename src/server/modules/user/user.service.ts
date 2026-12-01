@@ -14,6 +14,10 @@ import {
 } from "@/server/config/r2";
 import { AppError } from "@/server/utils/global-error";
 import { followService } from "@/server/modules/follow/follow.service";
+import {
+    contestService,
+    type ContestWinDto,
+} from "@/server/modules/contest/contest.service";
 import type { SearchUsersQuerySchema } from "./user.validator";
 import type {
     PatchProfileSchema,
@@ -60,6 +64,7 @@ export type PublicUserProfile = {
     isFollowedBy: boolean;
     isMutual: boolean;
     isSelf: boolean;
+    contestWins: ContestWinDto[];
 };
 
 export type ProfileMediaUpload = {
@@ -222,7 +227,7 @@ class UserService {
         const user = await this.findById(targetUserId);
         const isSelf = viewerId === targetUserId;
 
-        const [counts, relationship] = await Promise.all([
+        const [counts, relationship, contestWins] = await Promise.all([
             followService.getCounts(targetUserId),
             isSelf
                 ? Promise.resolve({
@@ -231,6 +236,7 @@ class UserService {
                       isMutual: false,
                   })
                 : followService.getRelationship(viewerId, targetUserId),
+            contestService.listPublicWins(targetUserId),
         ]);
 
         return {
@@ -246,6 +252,7 @@ class UserService {
             isFollowedBy: relationship.isFollowedBy,
             isMutual: relationship.isMutual,
             isSelf,
+            contestWins,
         };
     }
 
