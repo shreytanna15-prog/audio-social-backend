@@ -3,6 +3,7 @@
 | Path | Purpose |
 |------|---------|
 | [`project-context.md`](./project-context.md) | Living product + architecture map for agents and leads |
+| [`implementation-roadmap.md`](./implementation-roadmap.md) | Test-first execution checklist and remaining work |
 | [`features/`](./features/) | Feature assignment / implementation guides for teammates |
 
 **Workflow:** decide architecture in a feature guide under `features/` → teammates implement against it → update that guide’s task checkboxes when code lands. Keep `project-context.md` high-level (status table + links).

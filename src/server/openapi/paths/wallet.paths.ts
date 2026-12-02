@@ -23,6 +23,7 @@ const coinTransactionSchema = z
         referenceId: z.string().nullable(),
         createdAt: z.iso.datetime(),
         userId: z.uuid().optional(),
+        username: z.string().optional(),
     })
     .openapi("CoinTransaction");
 

@@ -2,7 +2,7 @@
 
 **Audience:** teammates and AI agents implementing this feature end-to-end.  
 **Repos:** backend (`audio-social-backend`) + mobile app (`audio-social-app`).  
-**Status:** `Done` — catalog + artist + recent APIs and Instagram-like Search screen with Recent, Music, and Artists tabs wired.  
+**Status:** `Done` — unified `GET /api/search/music` ranked endpoint shipped; Instagram-like Search screen with Recent, Music, and Artists tabs wired.
 **Do not** invent Prisma models. Follow graph stays in [`./follow.md`](./follow.md). Explore body is [`./explore.md`](./explore.md).
 
 **Related docs:** [`../project-context.md`](../project-context.md), [`./explore.md`](./explore.md), [`./follow.md`](./follow.md), [`./publish.md`](./publish.md), [`./playlists-and-albums.md`](./playlists-and-albums.md)
@@ -234,12 +234,12 @@ Tap artist → POST recent ARTIST + push /artist/[id]
 
 ### UX rebuild checklist
 
-- [ ] Replace chip model: no Results/Local; Instagram empty vs typing states  
-- [ ] Default to Music when query becomes non-empty  
-- [ ] Flat Music rows (type affordance: icon or small label Song/Playlist/Album)  
-- [ ] Artists list unchanged in data source, polish rows as needed  
-- [ ] Recent rows for all kinds; correct reopen  
-- [ ] Pass `mixUrl` on play; playlist/album first-track play  
+- [x] Replace chip model: no Results/Local; Instagram empty vs typing states
+- [x] Default to Music when query becomes non-empty
+- [x] Flat Music rows (type affordance: icon or small label Song/Playlist/Album)
+- [x] Artists list unchanged in data source, polish rows as needed
+- [x] Recent rows for all kinds; correct reopen
+- [x] Pass `mixUrl` on play; playlist/album first-track play
 
 ### Code map
 
@@ -273,19 +273,19 @@ Prefer a dedicated `features/search` API module if Explore feature stays UI-only
 
 ### Backend
 
-- [ ] `GET /api/search/music` + ranking + `firstTrack` where possible  
-- [ ] OpenAPI  
+- [x] `GET /api/search/music` + ranking + `firstTrack` where possible
+- [x] OpenAPI
 - [x] Typed catalog search + recent (already shipped; reused)  
 - [x] `GET /api/users/search`  
 
 ### App
 
-- [ ] Instagram-like Search UI/UX rewrite  
-- [ ] Wire Music → `/api/search/music`  
-- [ ] Wire Artists → users search  
-- [ ] Recent media record + reopen for song/playlist/album  
-- [ ] Song play with `mixUrl`; playlist/album detail + first track  
-- [ ] Remove Results/Local chips and Coming soon  
+- [x] Instagram-like Search UI/UX rewrite
+- [x] Wire Music → `/api/search/music`
+- [x] Wire Artists → users search
+- [x] Recent media record + reopen for song/playlist/album
+- [x] Song play with `mixUrl`; playlist/album detail + first track
+- [x] Remove Results/Local chips and Coming soon
 
 ### Docs
 
@@ -311,3 +311,9 @@ Baseline **2026-11-21:**
 - UI still Recent | Results | Artists | Local; Results≡Artists; catalog hooks unused in Search UI.  
 - `/api/tracks|playlists|albums/search` + recent exist; **no** `/api/search/music` yet.  
 - Former claims in old follow+search doc that multi-kind Results were done were **overclaims**.
+
+Shipped **2026-11-23:**
+
+- Backend: `GET /api/search/music` (validator + ranked service + OpenAPI) — parallel PUBLISHED/PUBLIC/RELEASED queries, exact > prefix > includes relevance with owner/description, log popularity, recency; stable tie-break song → playlist → album, then id; internal ~10-per-type fetch budget, `limit` 1–30.
+- App: chips are **Music | Artists** only (Results/Local removed), 300ms debounce, empty → Recent with clear/remove/retry, Music rows open `/player` (songs), `/playlists/:id`, `/albums/:id`, Artists open `/artist/:id`; recents recorded on open; recent reopen re-fetches fresh `mixUrl`/collection.
+- Tests: backend unit + service + route (8); app unit + API client (3); Playwright web E2E (2, mocked API) — `npm run test:e2e:search-web`.

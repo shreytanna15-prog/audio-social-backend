@@ -37,7 +37,8 @@ class AuthService {
     }
 
     public async signup(payload: SignupSchema): Promise<AuthResponse> {
-        const existingByEmail = await userService.findByEmail(payload.email);
+        const email = payload.email.trim().toLowerCase();
+        const existingByEmail = await userService.findByEmail(email);
 
         if (existingByEmail) {
             throw new AppError("Email is already registered", 400, "BAD_REQUEST");
@@ -53,7 +54,7 @@ class AuthService {
 
         const user = await prisma.user.create({
             data: {
-                email: payload.email,
+                email,
                 username: payload.username,
                 password: passwordHash,
                 name: payload.name,

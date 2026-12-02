@@ -308,4 +308,4 @@ Module: `src/server/modules/contest/`. Admin routes: `src/app/api/admin/contests
 
 Shipped **2026-11-28:** Contests end-to-end per locked plan (no cover upload; `resultsVisibleDays` presets; lazy AUTO resolve).
 
-**Follow-up planned:** Contest rewards UX (notifications, celebration, public wins medals) — [`./contest-rewards-ux.md`](./contest-rewards-ux.md).
+**Follow-up shipped 2026-11-30:** Contest rewards UX (notifications, celebration, public wins medals, wallet polish, winner banner) — [`./contest-rewards-ux.md`](./contest-rewards-ux.md). Admin Coins UI (grant + ledger) also shipped — [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9.

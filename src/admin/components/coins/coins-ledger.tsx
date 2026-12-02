@@ -192,7 +192,14 @@ export function CoinsLedger() {
                                                 : row.description}
                                         </td>
                                         <td className="px-3 py-3 font-mono text-xs text-muted-foreground">
-                                            {row.userId ?? "—"}
+                                            {row.username ? (
+                                                <span className="block text-foreground">
+                                                    @{row.username}
+                                                </span>
+                                            ) : null}
+                                            <span className="block truncate">
+                                                {row.userId ?? "-"}
+                                            </span>
                                         </td>
                                         <td className="px-3 py-3 text-right font-mono tabular-nums text-muted-foreground">
                                             {row.balanceAfter}

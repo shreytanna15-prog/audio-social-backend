@@ -20,6 +20,7 @@ export type CoinTransactionDto = {
     referenceId: string | null;
     createdAt: string;
     userId?: string;
+    username?: string;
     /** CONTEST_REWARD only: contest name + winning place band. */
     contestTitle?: string;
     place?: number;
@@ -233,9 +234,38 @@ class WalletService {
             }
         }
 
+        const usernames = new Map<string, string>();
+        if (includeUserId) {
+            const userIds = [
+                ...new Set(
+                    rows
+                        .map((row) => row.userId)
+                        .filter((id): id is string => Boolean(id))
+                ),
+            ];
+            if (userIds.length > 0) {
+                const users = await prisma.user.findMany({
+                    where: { id: { in: userIds } },
+                    select: { id: true, username: true },
+                });
+                for (const user of users) {
+                    usernames.set(user.id, user.username);
+                }
+            }
+        }
+
         return rows.map((row) => {
             const base = toTransactionDto(row, includeUserId);
-            if (row.type !== CoinTransactionType.CONTEST_REWARD) return base;
+            const username =
+                includeUserId && row.userId
+                    ? usernames.get(row.userId)
+                    : undefined;
+            if (row.type !== CoinTransactionType.CONTEST_REWARD) {
+                return {
+                    ...base,
+                    ...(username ? { username } : {}),
+                };
+            }
 
             const refMatch = /^contest:([^:]+):entry:/.exec(
                 row.referenceId ?? ""
@@ -249,6 +279,7 @@ class WalletService {
 
             return {
                 ...base,
+                ...(username ? { username } : {}),
                 ...(contestTitle ? { contestTitle } : {}),
                 ...(place ? { place } : {}),
             };

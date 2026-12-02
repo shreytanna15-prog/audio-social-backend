@@ -64,7 +64,7 @@ These entries identify source-level defects or gaps; the reported runtime effect
 | Area | Missing / incomplete work | Product reference |
 |---|---|---|
 | Contests | Live contest data, entry, votes, leaderboard, eligible tracks, winner confirmation and prize flow are planned. Home/Explore currently display fixture cards with inactive CTAs. | `docs/features/contests.md` and `docs/features/explore.md` |
-| Admin, Admin panel and Coins/Wallet | Admin foundation, admin panel UI, wallet/ledger, grants and mobile wallet screens are planned dependencies for Contests. | `docs/features/admin.md`, `docs/features/admin-panel.md`, `docs/features/coins-and-wallet.md` |
+| Admin, Admin panel and Coins/Wallet | Admin foundation + admin panel v1 are shipped. Coins/wallet (ledger, grants, mobile wallet) remains the Contests dependency. | `docs/features/admin.md`, `docs/features/admin-panel.md`, `docs/features/coins-and-wallet.md` |
 | Notifications push | In-app inbox exists; push delivery is not wired. Preferences remain local to the device. | `docs/features/notifications.md`; app `src/features/settings/screens/notification-prefs-screen.tsx` |
 | Global player | Player shell/queue/repeat/comments code exists; M7 and C2 remain, along with unverified 30s/50% count, repeat behavior and full-screen/mini handoff. | `docs/features/global-player.md` |
 | Feed and Feed Clip | API/UI exists, but clip-create/upload, 3-loop Replay, shared comments, like isolation, full-track handoff and library edit/remove still require end-to-end verification; C3/C6/C8/C11 remain. | `docs/features/feed.md` |

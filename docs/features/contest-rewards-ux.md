@@ -2,7 +2,7 @@
 
 **Audience:** teammates and AI agents implementing contest win receive UX (notifications, celebration, wallet polish, public wins).  
 **Repos:** backend (`audio-social-backend`) + mobile app (`audio-social-app`).  
-**Status:** `Planned` - product locks below; Contests payout ledger and Wallet v1 already exist.  
+**Status:** `Done` - product locks below; Contests payout ledger and Wallet v1 already exist. Contest win/results notifications, one-shot celebration, wallet row polish, closed-contest winner banner, and public profile wins (count + medals, filtered by `resultsVisibleDays`) are implemented across backend + app.
 **Build after:** Admin Coins UI (grant + ledger) - [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9.  
 **Do not** invent a second coin system; extend [`./coins-and-wallet.md`](./coins-and-wallet.md), [`./contests.md`](./contests.md), [`./notifications.md`](./notifications.md), and [`./follow.md`](./follow.md).
 
@@ -142,11 +142,13 @@ flowchart TD
 - [x] Locks captured in this guide
 - [x] Cross-links from contests / coins / notifications / follow / project-context
 
-### Implementation (not started)
+### Implementation (done)
 
-- [ ] Notification types + emit on resolve / confirm
-- [ ] App: celebration modal once on win notification open
-- [ ] Wallet contest row polish
-- [ ] Closed contest winner banner
-- [ ] Public profile wins count + expandable medals
-- [ ] Wins filtered by `resultsVisibleDays`
+- [x] Notification types + emit on resolve / confirm (`CONTEST_RESULTS_OUT`, `CONTEST_WON`; nullable actor + `contestId`/`place`/`coins` on `Notification`)
+- [x] App: celebration modal once on win notification open (mark-read gated)
+- [x] Wallet contest row polish (`contestTitle` + `place` on `CONTEST_REWARD` DTO)
+- [x] Closed contest winner banner (`ContestDetail.myWin`)
+- [x] Public profile wins count + expandable medals (`PublicUserProfile.contestWins`)
+- [x] Wins filtered by `resultsVisibleDays`
+
+**Shipped 2026-11-30:** Backend `notification.service` contest helpers + emission in `contest.service` settle path; `user.service` public `contestWins`; wallet DTO enrichment; admin Coins UI (grant + ledger). App: notification mapping/row, celebration modal, wallet rows, contest winner banner, profile wins section.

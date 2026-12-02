@@ -9,6 +9,7 @@ export type AdminCoinTransaction = {
     referenceId: string | null;
     createdAt: string;
     userId?: string;
+    username?: string;
     contestTitle?: string;
     place?: number;
 };

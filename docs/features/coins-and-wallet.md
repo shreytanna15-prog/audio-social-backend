@@ -350,10 +350,10 @@ export const walletService = new WalletService();
 - [x] Add wallet action with coin balance to `MyProfileScreen`.
 - [x] Wallet entry is my-profile only (not on public profile).
 
-### Admin portal Coins UI (planned - section 9):
-- [ ] Sidebar **Coins** + `/admin/coins` (ledger) + `/admin/coins/grant`
-- [ ] Wire grant form to `POST /api/admin/coins/grant`
-- [ ] Wire ledger table to `GET /api/admin/coins/transactions` (filter `userId`)
+### Admin portal Coins UI (done - section 9):
+- [x] Sidebar **Coins** + `/admin/coins` (ledger) + `/admin/coins/grant`
+- [x] Wire grant form to `POST /api/admin/coins/grant`
+- [x] Wire ledger table to `GET /api/admin/coins/transactions` (filter `userId`)
 - [ ] Optional: show `coinBalance` on `/admin/users/[id]`
 
 ---

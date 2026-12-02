@@ -7,6 +7,7 @@ vi.mock("@/server/config/env", () => ({
         DIRECT_URL: "postgresql://test:test@localhost:5432/test",
         JWT_ACCESS_SECRET: "test-access-secret",
         JWT_REFRESH_SECRET: "test-refresh-secret",
+        ADMIN_JWT_SECRET: "test-admin-secret",
         SUPABASE_URL: "https://example.supabase.co",
         SUPABASE_SERVICE_ROLE_KEY: "test-service-role",
         R2_ACCOUNT_ID: "test-account",
@@ -14,6 +15,18 @@ vi.mock("@/server/config/env", () => ({
         R2_SECRET_ACCESS_KEY: "test-secret-key",
         R2_BUCKET: "test-bucket",
         R2_PUBLIC_BASE_URL: "https://cdn.example.com",
+    },
+}));
+
+vi.mock("@/server/lib/object-storage", () => ({
+    objectStorage: {
+        createSignedDownloadUrl: vi.fn(async (path: string) =>
+            `https://signed.example.com/${path}`
+        ),
+        createSignedUploadUrl: vi.fn(),
+        objectExists: vi.fn(async () => true),
+        objectExistsAtPath: vi.fn(async () => true),
+        remove: vi.fn(async () => undefined),
     },
 }));
 
@@ -52,9 +65,17 @@ vi.mock("@/server/config/prisma", () => {
     };
     const user = {
         findUnique: vi.fn(),
+        findFirst: vi.fn(),
         findMany: vi.fn(),
         create: vi.fn(),
         update: vi.fn(),
+        count: vi.fn(),
+    };
+    const admin = {
+        findUnique: vi.fn(),
+        findMany: vi.fn(),
+        create: vi.fn(),
+        count: vi.fn(),
     };
     const searchRecent = {
         findMany: vi.fn(),
@@ -95,6 +116,7 @@ vi.mock("@/server/config/prisma", () => {
         update: vi.fn(),
         updateMany: vi.fn(),
         delete: vi.fn(),
+        count: vi.fn(),
     };
     const trackPlay = {
         findFirst: vi.fn(),
@@ -107,6 +129,15 @@ vi.mock("@/server/config/prisma", () => {
         create: vi.fn(),
         update: vi.fn(),
         delete: vi.fn(),
+        count: vi.fn(),
+    };
+    const album = {
+        findFirst: vi.fn(),
+        findMany: vi.fn(),
+        create: vi.fn(),
+        update: vi.fn(),
+        delete: vi.fn(),
+        count: vi.fn(),
     };
     const savedPlaylist = {
         findMany: vi.fn(),
@@ -136,11 +167,33 @@ vi.mock("@/server/config/prisma", () => {
         update: vi.fn(),
         deleteMany: vi.fn(),
     };
+    const feedClip = {
+        findFirst: vi.fn(),
+        findUnique: vi.fn(),
+        findMany: vi.fn(),
+        create: vi.fn(),
+        update: vi.fn(),
+        updateMany: vi.fn(),
+        delete: vi.fn(),
+        count: vi.fn(),
+    };
+    const feedClipLike = {
+        findMany: vi.fn(),
+        createMany: vi.fn(),
+        deleteMany: vi.fn(),
+    };
+    const coinTransaction = {
+        findFirst: vi.fn(),
+        findMany: vi.fn(),
+        create: vi.fn(),
+        count: vi.fn(),
+    };
 
     return {
         prisma: {
             follow,
             user,
+            admin,
             searchRecent,
             conversation,
             message,
@@ -149,12 +202,16 @@ vi.mock("@/server/config/prisma", () => {
             track,
             trackPlay,
             playlist,
+            album,
             savedPlaylist,
             likedTrack,
             trackComment,
             trackCommentLike,
             passwordResetChallenge,
             notification,
+            feedClip,
+            feedClipLike,
+            coinTransaction,
             $transaction: vi.fn(async (fn: (tx: unknown) => unknown) =>
                 fn({
                     project,
@@ -170,6 +227,9 @@ vi.mock("@/server/config/prisma", () => {
                     message,
                     user,
                     notification,
+                    feedClip,
+                    feedClipLike,
+                    coinTransaction,
                 })
             ),
         },

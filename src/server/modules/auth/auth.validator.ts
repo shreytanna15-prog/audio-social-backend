@@ -1,16 +1,22 @@
 import { z } from "@/server/lib/zod";
 import { passwordSchema, usernameSchema } from "@/server/utils/common.validator";
 
+const emailSchema = z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("Invalid email address"));
+
 export const loginSchema = z
     .object({
-        email: z.email("Invalid email address"),
+        email: emailSchema,
         password: passwordSchema,
     })
     .openapi("LoginBody");
 
 export const signupSchema = z
     .object({
-        email: z.email("Invalid email address"),
+        email: emailSchema,
         password: passwordSchema,
         name: z
             .string()
@@ -26,13 +32,13 @@ export type SignupSchema = z.infer<typeof signupSchema>;
 
 export const requestPasswordResetSchema = z
     .object({
-        email: z.email("Invalid email address"),
+        email: emailSchema,
     })
     .openapi("RequestPasswordResetBody");
 
 export const verifyPasswordResetOtpSchema = z
     .object({
-        email: z.email("Invalid email address"),
+        email: emailSchema,
         otp: z
             .string()
             .trim()

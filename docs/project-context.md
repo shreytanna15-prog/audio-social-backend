@@ -260,10 +260,10 @@ Status is approximate (~app **60-70%** overall). Nothing is fully finalized; exp
 | Feed (reels/shorts) | In Progress | Clip APIs + app create/consume wired; device E2E pending - [`feed.md`](./features/feed.md) |
 | Notifications | Done (v1) | Inbox + unread badge - [`notifications.md`](./features/notifications.md); contest types planned in [`contest-rewards-ux.md`](./features/contest-rewards-ux.md) |
 | Taste / Made for you | Done | [`taste-and-recommendations.md`](./features/taste-and-recommendations.md) |
-| Contests | Done | Admin/user APIs + `/admin/contests*` + mobile + Home/Explore cards - [`contests.md`](./features/contests.md) |
+| Contests | Done | Admin/user APIs + `/admin/contests*` + mobile + Home/Explore cards + rewards UX (notifications/celebration/wins) - [`contests.md`](./features/contests.md), [`contest-rewards-ux.md`](./features/contest-rewards-ux.md) |
 | Contest rewards UX | Planned | Auto-credit receive moment, notifications, celebration, public wins - [`contest-rewards-ux.md`](./features/contest-rewards-ux.md) |
 | Tanpura (studio) | Done | App studio module shipped (local engine/UI); polish as needed |
-| Coins / wallet | Done (ledger v1) | Ledger + grant APIs + mobile `/wallet` - [`coins-and-wallet.md`](./features/coins-and-wallet.md); admin Coins UI planned next; receive UX in contest-rewards-ux |
+| Coins / wallet | Done | Ledger + grant APIs + mobile `/wallet` + admin Coins UI (grant + ledger) - [`coins-and-wallet.md`](./features/coins-and-wallet.md); receive UX in contest-rewards-ux |
 | Admin Coins UI | Planned | Grant + ledger in `/admin/coins*` - [`coins-and-wallet.md`](./features/coins-and-wallet.md) §9, [`admin-panel.md`](./features/admin-panel.md) |
 | Subscriptions + payments | Deferred | Not started |
 | Admin (foundation) | Done | `Admin` model, `ADMIN_JWT_SECRET`, `withAdminAuth`, seed - [`admin.md`](./features/admin.md) |
