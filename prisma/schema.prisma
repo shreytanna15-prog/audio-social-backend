@@ -18,10 +18,12 @@ model User {
   coverPath          String?
   usernameChangedAt  DateTime  @default(now())
   /// Onboarding / settings taste ids from TRACK_GENRES (0 or 1–6)
-  preferredGenres    String[]  @default([])
-  coinBalance        Int       @default(0)
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  preferredGenres       String[]  @default([])
+  coinBalance           Int       @default(0)
+  /// Bumped on successful password reset confirm; embedded in reset JWT as `prv`.
+  passwordResetVersion  Int       @default(0)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
   tracks             Track[]
   projects           Project[]
   trackPlays         TrackPlay[]
@@ -426,6 +428,16 @@ model PasswordResetChallenge {
   updatedAt  DateTime @updatedAt
 
   @@index([expiresAt])
+}
+
+/// Failed login attempts keyed by normalized email (rate limit / lockout).
+model LoginThrottle {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  email       String    @unique
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
 enum NotificationType {

@@ -5,10 +5,12 @@ import {
     passwordResetRequestSuccessResponseSchema,
     passwordResetVerifySuccessResponseSchema,
     tokensSuccessResponseSchema,
+    usernameAvailabilitySuccessResponseSchema,
 } from "@/server/openapi/schemas";
 import {
     confirmPasswordResetSchema,
     loginSchema,
+    publicUsernameAvailabilityQuerySchema,
     requestPasswordResetSchema,
     signupSchema,
     verifyPasswordResetOtpSchema,
@@ -173,6 +175,29 @@ registry.registerPath({
             content: {
                 "application/json": {
                     schema: passwordResetConfirmSuccessResponseSchema,
+                },
+            },
+        },
+        ...standardErrorResponses,
+    },
+});
+
+registry.registerPath({
+    method: "get",
+    path: "/api/auth/username-availability",
+    tags: ["Auth"],
+    summary: "Check username availability (public)",
+    description:
+        "Unauthenticated signup check. Returns whether a username is free.",
+    request: {
+        query: publicUsernameAvailabilityQuerySchema,
+    },
+    responses: {
+        200: {
+            description: "Username availability checked",
+            content: {
+                "application/json": {
+                    schema: usernameAvailabilitySuccessResponseSchema,
                 },
             },
         },

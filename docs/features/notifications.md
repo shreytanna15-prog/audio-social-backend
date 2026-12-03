@@ -2,8 +2,7 @@
 
 **Audience:** teammates and AI agents implementing this feature end-to-end.  
 **Repos:** backend (`audio-social-backend`) + mobile app (`audio-social-app`).  
-**Status:** `Done` (v1 inbox) — lean inbox (FOLLOW / LIKE / COMMENT), mark-read, unread badge on Me + dedicated count endpoint; app wired.  
-**Next (planned):** Contest results / win notification types — [`./contest-rewards-ux.md`](./contest-rewards-ux.md).  
+**Status:** `Done` (v1 inbox) — lean inbox (`FOLLOW` / `LIKE` / `COMMENT` / `CONTEST_RESULTS_OUT` / `CONTEST_WON`), mark-read, unread badge on Me + dedicated count endpoint; app wired including contest celebration.  
 **Do not** invent alternate activity tables; use `Notification` in `prisma/schema.prisma`.
 
 **Related docs:** [`../project-context.md`](../project-context.md), [`./follow.md`](./follow.md), [`./library-saves.md`](./library-saves.md), [`./track-comments.md`](./track-comments.md), [`./contest-rewards-ux.md`](./contest-rewards-ux.md), [`./contests.md`](./contests.md)
@@ -12,9 +11,9 @@
 
 ## 1. Goal
 
-1. Persist in-app activity for follow / track like / track comment.
+1. Persist in-app activity for follow / track like / track comment / contest results + wins.
 2. List + mark-read APIs and an unread badge for Home/header.
-3. Replace app `notifications.fixtures.ts`.
+3. Replace app `notifications.fixtures.ts` with live inbox (contest celebration lives in app notifications feature).
 
 ---
 
@@ -27,8 +26,8 @@
 | 1 | `Notification` model + migration |
 | 2 | List (cursor) + mark-read + unread-count |
 | 3 | `Me.unreadNotificationCount` |
-| 4 | Emit from follow / like / comment (best-effort) |
-| 5 | App inbox + header badge |
+| 4 | Emit from follow / like / comment / contest settle (best-effort) |
+| 5 | App inbox + header badge + contest win celebration |
 
 ### Out of scope
 
@@ -41,14 +40,14 @@
 
 ## 3. Locked product decisions
 
-1. Types (shipped): `FOLLOW` | `LIKE` | `COMMENT`.
-2. Types (planned — see [`./contest-rewards-ux.md`](./contest-rewards-ux.md)): contest **results out** (participants) and contest **won / coins credited** (winners when `creditCoins` succeeds). Exact enum names chosen at implement time to match Prisma.
+1. Types (shipped): `FOLLOW` | `LIKE` | `COMMENT` | `CONTEST_RESULTS_OUT` | `CONTEST_WON`.
+2. Contest types (see [`./contest-rewards-ux.md`](./contest-rewards-ux.md)): **results out** to participants; **won / coins credited** to winners when `creditCoins` succeeds. `actorId` may be null; payload can include `contestId` / `place` / `coins`.
 3. Never notify yourself (`recipientId === actorId` skipped).
 4. Emission is **best-effort** — failures must not fail the primary action (including contest payout).
 5. Like notifies only on a **new** like row; follow only when a new edge is created.
 6. Comment notifies track owner; replies also notify parent author when different.
 7. Mark-read: omit/empty `ids` → mark **all** unread.
-8. Opening a contest win notification should trigger the one-shot celebration modal and mark that notification read/seen.
+8. Opening a contest win notification triggers the one-shot celebration modal and marks that notification read/seen.
 
 ---
 
@@ -57,10 +56,11 @@
 | Field | Role |
 |-------|------|
 | `recipientId` | Inbox owner |
-| `actorId` | Who acted |
-| `type` | FOLLOW / LIKE / COMMENT |
+| `actorId` | Who acted (nullable for system / contest) |
+| `type` | FOLLOW / LIKE / COMMENT / CONTEST_RESULTS_OUT / CONTEST_WON |
 | `trackId` | LIKE / COMMENT |
 | `commentId` | COMMENT (optional FK not enforced) |
+| `contestId` / `place` / `coins` | Contest result / win payload |
 | `readAt` | null = unread |
 
 Migration: `20261114170000_notifications`.
@@ -81,8 +81,12 @@ Migration: `20261114170000_notifications`.
 ```ts
 {
   id, type, createdAt, readAt,
-  actor: { id, username, name, avatarUrl },
-  track: { id, title, coverUrl } | null
+  actor: { id, username, name, avatarUrl } | null,
+  track: { id, title, coverUrl } | null,
+  contestId?: string,
+  place?: number,
+  coins?: number,
+  // contest title / display fields as returned by notification mapper
 }
 ```
 
@@ -95,6 +99,7 @@ Migration: `20261114170000_notifications`.
 | Follow create | `follow.service` | Followed user |
 | New track like | `like.service` | Track owner |
 | New comment | `comment.service` | Track owner (+ parent author on reply) |
+| Contest results / win | `contest.service` settle / confirm → `notification.service` | Participants / winners |
 
 ---
 
@@ -127,4 +132,4 @@ On inbox focus: fetch list; mark all unread as read; invalidate Me / unread coun
 - [x] Emit from follow / like / comment
 - [x] App replace fixtures + badge
 - [x] Docs
-- [ ] Contest results / win types + emission (planned — [`./contest-rewards-ux.md`](./contest-rewards-ux.md))
+- [x] Contest results / win types + emission ([`./contest-rewards-ux.md`](./contest-rewards-ux.md))

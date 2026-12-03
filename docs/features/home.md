@@ -2,28 +2,26 @@
 
 **Audience:** teammates and AI agents implementing this feature end-to-end.  
 **Repos:** backend (`audio-social-backend`) + mobile app (`audio-social-app`).  
-**Status:** `Done` — Home screen discovery endpoints (trending, featured artists, latest project, created + saved playlists, made for you, recently played) wired to live APIs.  
-**Do not** invent Prisma models; reuse Project / Track / User / Playlist / SavedPlaylist. Made for you is **not** owned here — see [`./taste-and-recommendations.md`](./taste-and-recommendations.md).
+**Status:** `Done` — Home screen discovery endpoints (trending, featured artists, latest project, created + saved playlists, made for you, recently played) wired to live APIs. Contest card uses contests API.  
+**Do not** invent Prisma models; reuse Project / Track / User / Playlist / SavedPlaylist. Made for you architecture lives in [`./taste-and-recommendations.md`](./taste-and-recommendations.md); Home only consumes the API.
 
-**Related docs:** [`../project-context.md`](../project-context.md), [`./projects.md`](./projects.md), [`./publish.md`](./publish.md), [`./playlists-and-albums.md`](./playlists-and-albums.md), [`./library-saves.md`](./library-saves.md), [`./follow.md`](./follow.md), [`./taste-and-recommendations.md`](./taste-and-recommendations.md)
+**Related docs:** [`../project-context.md`](../project-context.md), [`./projects.md`](./projects.md), [`./publish.md`](./publish.md), [`./playlists-and-albums.md`](./playlists-and-albums.md), [`./library-saves.md`](./library-saves.md), [`./follow.md`](./follow.md), [`./taste-and-recommendations.md`](./taste-and-recommendations.md), [`./contests.md`](./contests.md)
 
 **Naming:**
 
 | Term | Meaning |
 |------|---------|
-| **Discovery APIs** | Public catalog endpoints (featured artists, trending tracks) — reusable later on Explore |
-| **Personal Home APIs** | Auth-required: latest project, my created + saved playlists |
-| **Made for you** | Personalized rail — **out of this doc**; Home only calls its API when that module ships |
+| **Discovery APIs** | Public catalog endpoints (featured artists, trending tracks) — also used on Explore |
+| **Personal Home APIs** | Auth-required: latest project, my created + saved playlists, recently played |
+| **Made for you** | Personalized rail — architecture in taste doc; Home wires the GET |
 
 ---
 
 ## 1. Goal
 
-1. Replace Home fixture sections with real APIs (except Challenge + Recently played for now).
-2. Ship **separate, reusable** discovery endpoints (not one fat `/api/home` blob).
-3. Keep header / Challenge / Recently played as today until notifications / player work lands.
-4. App-only music-flavored **greeting** by time of day (copy locked below).
-5. Leave a clear hook for **Made for your vibe** once recommendation APIs exist.
+1. Keep Home discovery on **separate, reusable** endpoints (not one fat `/api/home` blob).
+2. App-only music-flavored **greeting** by time of day (copy locked below).
+3. Wire **Made for your vibe**, **recently played**, and **Contest** card from their APIs.
 
 ```mermaid
 flowchart TB
@@ -34,15 +32,15 @@ flowchart TB
   subgraph auth [Auth personal]
     lp[Latest project]
     pl[Created + saved playlists]
-  end
-  subgraph later [Other docs]
-    mfy[Made for you]
     rp[Recently played]
+    mfy[Made for you]
+  end
+  subgraph contests [Contests]
+    cc[Contest card]
   end
   Home --> public
   Home --> auth
-  Home -.-> mfy
-  Home -.-> rp
+  Home --> contests
 ```
 
 ---
@@ -60,14 +58,15 @@ flowchart TB
 | 5 | Trending | Public API; limit **12** |
 | 6 | Playlists | Auth: viewer **created + saved**; limit **8** |
 | 7 | Contest card | Live via contests API - [`./contests.md`](./contests.md) |
-| 8 | Recently played | Keep fixture until real player/queue |
-| 9 | Wiring | Drop Home fixtures for sections 3–6; play trending with real track UUIDs |
+| 8 | Recently played | Auth: `GET /api/me/recently-played` |
+| 9 | Made for you | Auth: taste API from [`./taste-and-recommendations.md`](./taste-and-recommendations.md) |
+| 10 | Wiring | Live UUIDs + `mixUrl`; hide empty sections |
 
 ### Out of scope
 
-- Made for your vibe / onboarding genres / taste (→ [`./taste-and-recommendations.md`](./taste-and-recommendations.md))
-- Explore tab body (later; may reuse discovery endpoints)
-- Challenge product, notifications badge logic, recently played server history
+- Made for your vibe architecture / onboarding genres ownership (→ [`./taste-and-recommendations.md`](./taste-and-recommendations.md))
+- Explore tab body (separate; may reuse discovery endpoints)
+- Notifications badge logic (→ [`./notifications.md`](./notifications.md))
 - Composite `GET /api/home` mega-payload
 
 ---
@@ -84,8 +83,9 @@ flowchart TB
 8. No projects → **hide** project card (no empty CTA in this slice).
 9. Trending (and any track rail) DTOs use **real track UUIDs** + cover/mix (or playable fields) — no fake `trending-` ids.
 10. Greeting strings are **decided in this doc** — implementers must use §10, not invent copy.
-11. Challenge + Recently played: unchanged fixtures.
-12. Made for you: Home wires `GET` from taste doc when ready; until then keep fixture **or** hide section (prefer hide if fixture confuses QA).
+11. Contest card: live contests API; hide if no contest to show.
+12. Recently played: live `GET /api/me/recently-played`; hide if empty.
+13. Made for you: Home wires taste `GET`; hide if empty.
 
 ---
 
@@ -208,13 +208,14 @@ Home app: call when section enabled; **auth required**.
 
 ```text
 HomeScreen
-  → GET /api/projects/latest          (auth)
-  → GET /api/discover/artists/featured (public)
-  → GET /api/discover/tracks/trending  (public)
-  → GET /api/home/playlists            (auth)
-  → [later] made-for-you               (auth) — taste doc
+  → GET /api/projects/latest                 (auth)
+  → GET /api/discover/artists/featured       (public)
+  → GET /api/discover/tracks/trending        (public, window=30d)
+  → GET /api/home/playlists                  (auth)
+  → GET /api/discover/tracks/made-for-you    (auth) — taste doc
+  → GET /api/me/recently-played              (auth)
+  → Contests list APIs → ContestCard
 Greeting → local clock + §10 copy only
-Challenge / Recently played → fixtures
 ```
 
 ---
@@ -241,13 +242,14 @@ Challenge / Recently played → fixtures
 
 ### Flows
 
-- On Home mount: parallel React Query for the four endpoints above.
+- On Home mount: parallel React Query for discovery / personal / taste / contests endpoints.
 - Project card: render only if latest project non-null; tap → existing projects routes.
 - Featured artists → `/artist/[id]`.
-- Trending → `play` with **API track id** + cover/mix (same pattern as library/publish play once player supports streams).
+- Trending → `play` with **API track id** + cover/mix via global player.
 - Playlists → `/playlists/[id]` (owned or saved).
-- Greeting: `getHomeGreeting(name, Date)` using §10 buckets + lines.
-- Made for you: when taste API ready, add query + section; see taste doc § Home wiring.
+- Greeting: `getHomeGreetingParts` / locked §10 copy.
+- Made for you + recently played: wire APIs; hide when empty.
+- Contest card: contests feature component; tap → `/contests/[id]`.
 
 ### Code map
 
@@ -255,8 +257,8 @@ Challenge / Recently played → fixtures
 |------|------|
 | Screen | `src/features/home/screens/home-screen.tsx` |
 | Greeting util | `src/features/home/utils/greeting.ts` |
-| Fixtures to replace | `src/features/home/data/*`, shared `trending-tracks` / `featured-artists` / `curated-playlists` used by Home |
-| New API | e.g. `src/features/home/api/` or `src/features/discover/api/` |
+| Discover / home API | `src/features/discover/api/`, `src/features/home/` |
+| Contests card | `src/features/contests/` |
 
 ---
 
@@ -270,7 +272,7 @@ Challenge / Recently played → fixtures
 | Trending window | 30 days since `publishedAt` |
 | Featured window | 30 days since publish |
 | Empty project | Hide card |
-| Challenge / recent | Fixtures |
+| Contest / recent / MFY | Live APIs; hide if empty |
 
 ### Time buckets (device local time)
 
@@ -334,26 +336,26 @@ Do **not** change this copy in implementation PRs without updating this doc.
 
 ### App
 
-- [ ] Greeting util + locked copy (§10)
-- [ ] Wire project card (hide if null)
-- [ ] Wire featured artists + trending (real UUIDs)
-- [ ] Wire playlists rail (created + saved)
-- [ ] Remove Home fixtures for those sections
-- [ ] Keep Challenge + Recently played fixtures
-- [ ] Hook Made for you when taste API ships (cross-doc)
+- [x] Greeting util + locked copy (§10)
+- [x] Wire project card (hide if null)
+- [x] Wire featured artists + trending (real UUIDs)
+- [x] Wire playlists rail (created + saved)
+- [x] Remove Home fixtures for those sections
+- [x] Contest card via contests API
+- [x] Recently played via `/api/me/recently-played`
+- [x] Made for you via taste API
 
 ### Docs / polish
 
 - [x] This guide created
-- [ ] Update `../project-context.md` status when Home discovery ships
+- [x] Update `../project-context.md` status when Home discovery ships
 
 ---
 
 ## 12. Non-goals reminder
 
 - Not Explore redesign  
-- Not Made for you architecture (taste doc)  
-- Not Challenge / Recently played product  
+- Not Made for you architecture (taste doc owns heuristic)  
 - Not composite `/api/home`  
 - Not excluding self from public featured artists  
 
@@ -361,4 +363,4 @@ Do **not** change this copy in implementation PRs without updating this doc.
 
 ## 13. Code review notes
 
-Baseline **2026-11-14:** Home is fixture-driven (`home-screen.tsx` + shared music sections). Artist search on Explore is separate and already live. No `/api/discover/*` routes yet.
+Shipped: Home wired to discover / home / recently-played / taste / contests APIs with section skeletons/errors; Contest card replaces Challenge fixture.

@@ -3,7 +3,7 @@
 **Audience:** teammates and AI agents implementing Contests end-to-end.  
 **Repos:** backend (`audio-social-backend`) + mobile app (`audio-social-app`) + Next.js admin portal (`/admin/contests*`).  
 **Status:** `Done` — Prisma Contests, admin/user APIs, admin `/admin/contests*` UI, mobile contests + Home/Explore cards. Replaces Home/Explore **Challenge** fixtures with live Contest cards.  
-**Do not** invent alternate reward systems; coin payouts use [`./coins-and-wallet.md`](./coins-and-wallet.md) `creditCoins` (via confirm or auto-resolve). Receive UX (notifications, celebration, public wins) is planned in [`./contest-rewards-ux.md`](./contest-rewards-ux.md). Subscriptions/payments are **out of scope**.
+**Do not** invent alternate reward systems; coin payouts use [`./coins-and-wallet.md`](./coins-and-wallet.md) `creditCoins` (via confirm or auto-resolve). Receive UX (notifications, celebration, public wins) is shipped in [`./contest-rewards-ux.md`](./contest-rewards-ux.md). Subscriptions/payments are **out of scope**.
 
 **Related docs:** [`../project-context.md`](../project-context.md), [`./admin.md`](./admin.md), [`./admin-panel.md`](./admin-panel.md) (shell; Contests nav ships with this slice), [`./coins-and-wallet.md`](./coins-and-wallet.md), [`./contest-rewards-ux.md`](./contest-rewards-ux.md), [`./notifications.md`](./notifications.md), [`./publish.md`](./publish.md), [`./home.md`](./home.md), [`./explore.md`](./explore.md)
 
@@ -80,7 +80,7 @@ flowchart LR
 
 ## 3. Locked product decisions
 
-1. Product name is **Contest** (not "Challenge"); update Home/Explore fixture copy and future real cards.
+1. Product name is **Contest** (not "Challenge"); Home/Explore use live Contest cards.
 2. **Only users with published track(s)** can enter; they may **publish during Submit** then submit.
 3. **One entry per user per contest.** First submit is final — **no swap** even during Submit.
 4. Contest genres: **1–5** ids from `TRACK_GENRES`. Track must share **≥1** genre with contest.
@@ -256,7 +256,7 @@ No cover upload. Placeholder in UI if needed.
 
 ## 8–10. Architecture / code map / mobile
 
-Module: `src/server/modules/contest/`. Admin routes: `src/app/api/admin/contests/**`. User routes: `src/app/api/contests/**`. App: `src/features/contests/`. Replace Home/Explore Challenge fixtures with Contest cards (placeholder art; phase countdown for Submit/Vote only — not results-end).
+Module: `src/server/modules/contest/`. Admin routes: `src/app/api/admin/contests/**`. User routes: `src/app/api/contests/**`. App: `src/features/contests/`. Home/Explore use live Contest cards (phase countdown for Submit/Vote only — not results-end).
 
 ---
 
@@ -300,7 +300,7 @@ Module: `src/server/modules/contest/`. Admin routes: `src/app/api/admin/contests
 ## 13. Non-goals reminder
 
 - Not cover upload, payments, Liked Songs as votes, multi-entry/vote, cherry-pick winners, results-end user timer
-- Not claimable/pending coin balances (auto-credit only; receive UX in [`./contest-rewards-ux.md`](./contest-rewards-ux.md))
+- Not claimable/pending coin balances (auto-credit only; receive UX shipped in [`./contest-rewards-ux.md`](./contest-rewards-ux.md))
 
 ---
 

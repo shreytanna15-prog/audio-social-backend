@@ -29,7 +29,7 @@ flowchart LR
     AdminClient[Next.js Admin / Postman] --> AdminLogin[/api/admin/auth/login]
     AdminLogin --> AdminJWT[Admin JWT: ADMIN_JWT_SECRET]
     AdminJWT --> withAdminAuth[withAdminAuth Middleware]
-    withAdminAuth --> AdminRoutes[/api/admin/* Challenges / Coins / Stats]
+    withAdminAuth --> AdminRoutes[/api/admin/* Contests / Coins / Stats]
   end
 ```
 

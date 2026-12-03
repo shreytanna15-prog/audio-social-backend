@@ -2,7 +2,7 @@
 
 **Audience:** teammates and AI agents implementing the social listening player end-to-end.  
 **Repos:** backend (`audio-social-backend`) + mobile app (`audio-social-app`).  
-**Status:** `Partial` — App player shell exists; shipping `GET /api/tracks/:id/public` (social detail) + 3-state repeat + 30s play accounting. Owner studio `GET /api/tracks/:id` stays unchanged.  
+**Status:** `Partial` — App player shell + `GET /api/tracks/:id/public` (social detail) + 3-state repeat + 30s play accounting are shipped. Device QA / polish still open. Owner studio `GET /api/tracks/:id` stays unchanged.  
 **Do not** invent Prisma models or alternate APIs; read `prisma/schema.prisma` and this doc.
 
 **Related docs:** `../project-context.md`, `./publish.md`, `./track-comments.md`, `./library-saves.md`, `./follow.md`

@@ -62,3 +62,14 @@ export type VerifyPasswordResetOtpSchema = z.infer<
 export type ConfirmPasswordResetSchema = z.infer<
     typeof confirmPasswordResetSchema
 >;
+
+export const publicUsernameAvailabilityQuerySchema = z
+    .object({
+        username: usernameSchema,
+    })
+    .openapi("PublicUsernameAvailabilityQuery");
+
+export type PublicUsernameAvailabilityQuerySchema = z.infer<
+    typeof publicUsernameAvailabilityQuerySchema
+>;
+

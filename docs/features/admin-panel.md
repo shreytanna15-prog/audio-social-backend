@@ -2,8 +2,8 @@
 
 **Audience:** teammates and AI agents building the Next.js admin portal (UI + admin APIs) in `audio-social-backend`.  
 **Repos:** `audio-social-backend` only (`/admin/*` pages, `src/admin/**`, `/api/admin/**`). Not the Expo app.  
-**Status:** `Done` (v1) - auth cookies, metrics/users APIs, login + shell + Dashboard + Users UI. Contests admin UI shipped separately.  
-**Next (planned):** Admin **Coins** UI (grant + ledger) - APIs in [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9.  
+**Status:** `Done` (v1) - auth cookies, metrics/users APIs, login + shell + Dashboard + Users UI. Contests and Coins admin UI also shipped (`/admin/contests*`, `/admin/coins*`).  
+**Optional polish:** show `coinBalance` on `/admin/users/[id]` - see [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9.  
 **Do not** invent Prisma models; read `prisma/schema.prisma`. Do not invent mobile routes.
 
 **Related docs:** [`../project-context.md`](../project-context.md), [`./admin.md`](./admin.md), [`./contests.md`](./contests.md), [`./coins-and-wallet.md`](./coins-and-wallet.md), [`../../DESIGN.md`](../../DESIGN.md)  
@@ -41,7 +41,7 @@ flowchart TB
 |---|------|
 | 1 | Login page + HttpOnly cookie session (login / me / logout; align cookie behavior with [`admin.md`](./admin.md)) |
 | 2 | Authenticated shell: sidebar + top bar + page header |
-| 3 | Nav: **Dashboard**, **Users** only |
+| 3 | Nav: **Dashboard**, **Users** (Contests + Coins shipped later in same portal) |
 | 4 | Dashboard: title + two growth charts (users, published tracks) + 7d/30d toggle |
 | 5 | Users list: search + paginated table |
 | 6 | User detail: read-only header + tabs (Tracks, Playlists, Albums, Feed clips) |
@@ -50,7 +50,7 @@ flowchart TB
 
 ### Out of scope (v1)
 
-- Coins / Subscriptions nav or pages (Coins planned next - see below; Contests UI shipped in [`./contests.md`](./contests.md))
+- Subscriptions nav or pages
 - User moderation actions (disable, ban, edit profile) - **read-only**
 - Multi-role RBAC
 - Fake / decorative charts without API data
@@ -60,23 +60,23 @@ flowchart TB
 
 Sidebar **Contests** and routes `/admin/contests`, `/admin/contests/new`, `/admin/contests/[id]`, `/admin/contests/[id]/edit`. Specs live in [`./contests.md`](./contests.md) - do not duplicate here.
 
-### Later: Coins UI (planned; do before contest-rewards UX)
+### Later: Coins UI (shipped)
 
-Add sidebar **Coins** and screens that call existing wallet admin APIs (no new ledger rules):
+Sidebar **Coins** and screens calling wallet admin APIs (no new ledger rules). Full locks in [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9.
 
 | Path | Screen |
 |------|--------|
 | `/admin/coins` | Global transaction ledger (`GET /api/admin/coins/transactions`, optional `userId` filter) |
 | `/admin/coins/grant` | Grant form (`POST /api/admin/coins/grant`: user, amount, reason) |
 
-Optional: show `coinBalance` on `/admin/users/[id]`. Full locks in [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9.
+Optional polish still open: show `coinBalance` on `/admin/users/[id]`.
 
 ---
 
 ## 3. Locked product / UX decisions
 
 1. **Session:** HttpOnly cookies on same origin (`/admin` + `/api/admin`). No `localStorage` admin tokens. Mobile user JWTs never work on admin routes.
-2. **Nav v1:** Dashboard + Users only. Do not stub other sections until built.
+2. **Nav:** Dashboard + Users for original v1; Contests and Coins are shipped additions. Do not stub other sections until built.
 3. **Dashboard range:** toggle **7 days** or **30 days**; series is **one point per calendar day** in that window.
 4. **Charts must be real:** if the metrics API fails, show error + retry; while loading, chart skeletons (not a full-page spinner).
 5. **Users search:** query matches **username**, **name**, or **email** (case-insensitive contains). No “has published track” filter in v1.
@@ -296,7 +296,7 @@ Follow `nextjs-admin-api-patterns` for client hooks/registries.
 ### Admin UI
 - [x] Design tokens / ui primitives / shared composites (`DESIGN.md`)
 - [x] Login page
-- [x] Shell (sidebar Dashboard + Users, top bar logout)
+- [x] Shell (sidebar Dashboard + Users; Contests + Coins added later, top bar logout)
 - [x] Dashboard charts + 7d/30d
 - [x] Users table + search + pagination
 - [x] User detail + four tabs
@@ -312,7 +312,7 @@ Follow `nextjs-admin-api-patterns` for client hooks/registries.
 
 ## 8. Non-goals reminder
 
-- No Coins / Subscriptions in this **v1** slice (Coins UI planned - [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9; Contests UI → [`./contests.md`](./contests.md)).  
+- No Subscriptions in this portal yet. Coins UI shipped - [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9; Contests UI - [`./contests.md`](./contests.md).  
 - No write actions on users (grant coins is a Coins screen, not user-edit).  
 - No mobile app changes.  
 - Charts only from `/api/admin/metrics/growth` (or documented successor).

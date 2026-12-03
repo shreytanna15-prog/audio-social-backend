@@ -5,7 +5,7 @@
 **Status:** `Done` — Explore body wired to discover APIs (`window=all`, rising, public playlists) with Home-like section skeletons/errors; Search remains a **separate** feature. Contest card wired to contests API.  
 **Do not** invent Prisma models. Reuse Track / User / Follow / Playlist. Do **not** reuse Home’s personal playlists or Made for you here.
 
-**Related docs:** [`../project-context.md`](../project-context.md), [`./home.md`](./home.md), [`./publish.md`](./publish.md), [`./playlists-and-albums.md`](./playlists-and-albums.md), [`./search.md`](./search.md), [`./follow.md`](./follow.md), [`./taste-and-recommendations.md`](./taste-and-recommendations.md)
+**Related docs:** [`../project-context.md`](../project-context.md), [`./home.md`](./home.md), [`./publish.md`](./publish.md), [`./playlists-and-albums.md`](./playlists-and-albums.md), [`./search.md`](./search.md), [`./follow.md`](./follow.md), [`./taste-and-recommendations.md`](./taste-and-recommendations.md), [`./contests.md`](./contests.md)
 
 **Naming:**
 
@@ -20,11 +20,11 @@
 
 ## 1. Goal
 
-1. Replace Explore fixture rails with real **public** discovery APIs.
+1. Keep Explore on real **public** discovery APIs.
 2. Keep Explore distinct from Home: **charts / all-time / rising / public playlists**, not a second 30d trending page.
 3. Reuse shared UI (`FeaturedArtistsSection`, `TrendingSection` / track list, `CuratedPlaylistsSection`) with **live data**.
-4. Remove filter chips and “View all” / chart deep-links (no destination screens yet).
-5. Leave Search bar → `/explore/search` as-is (owned by a future search plan).
+4. No filter chips and no “View all” / chart deep-links (no destination screens yet).
+5. Search bar → `/explore/search` (owned by [`./search.md`](./search.md)).
 
 ```mermaid
 flowchart TB
@@ -34,7 +34,7 @@ flowchart TB
     creators[Top Creators featured]
     top[Top Songs all-time]
     pls[Discover playlists]
-    challenge[Challenge fixture]
+    contest[Contest card]
   end
   subgraph homeOnly [Home only]
     t30[Trending 30d]
@@ -44,6 +44,7 @@ flowchart TB
   explore --> creators
   explore --> top
   explore --> pls
+  explore --> contest
   homeOnly -.-> t30
 ```
 
@@ -70,7 +71,6 @@ flowchart TB
 
 - Explore Search screen / multi-kind Results (separate plan)
 - Genre filter chips
-- Challenge product module
 - Made for you / personalization (→ [`./taste-and-recommendations.md`](./taste-and-recommendations.md))
 - Home latest project / my playlists
 - Player queue product (pass `mixUrl` when playing; full queue is separate)
@@ -92,7 +92,7 @@ flowchart TB
 9. **Rising rule:** users with ≥1 `PUBLISHED` track in last **30 days**; sort by **latest `publishedAt` desc**, then **`followerCount` asc** (recently active, not the same as high-follower Featured). Do **not** exclude self.
 10. **Discover playlists:** `PUBLIC` playlists only; sort **`saveCount` desc**, then `updatedAt` desc; limit **8**; may include viewer’s own public playlists.
 11. **Auth:** all Explore discovery endpoints in this doc are **public** (JWT optional). No personalization on this screen.
-12. **Challenge:** fixture only until Challenge module exists.
+12. **Contest card:** live contests API ([`./contests.md`](./contests.md)); hide if none.
 13. Remove “View all ›”, “Explore All”, “Full Chart”, “See All” actions from Explore for v1.
 
 ---
@@ -203,8 +203,8 @@ ExploreScreen
   → GET /api/discover/artists/rising?limit=1
   → GET /api/discover/artists/featured?limit=8
   → GET /api/discover/playlists?limit=8
-  → ChallengeCard (fixture)
-  → Search bar → /explore/search (other plan)
+  → ContestCard (contests API)
+  → Search bar → /explore/search (search.md)
 
 HomeScreen (unchanged contract)
   → GET /api/discover/tracks/trending            (default window=30d)
@@ -245,8 +245,8 @@ Share React Query keys carefully: include `window` in the trending query key so 
 6. Top Creators: `FeaturedArtistsSection` + featured hook (same as Home).  
 7. Top Songs: shared track section + `window=all&limit=12`; play with real id + `mixUrl`.  
 8. Playlists: `CuratedPlaylistsSection` with discover playlist DTOs; navigate `/playlists/[id]`.  
-9. Challenge: keep fixture component.  
-10. Drop fixture modules once rails are live (`featured-song`, `rising-creator`, explore-only use of shared fixture defaults).
+9. Contest: live `ContestCard` from contests API; hide if empty.  
+10. No Explore fixture rails for discovery sections.
 
 ### Code map
 
@@ -277,7 +277,7 @@ When `window` ships, Home must keep calling trending **without** `all` (or expli
 | Rising limit (UI) | 1; hide if empty |
 | Discover playlists limit | 8 |
 | Exclude self on catalog | No |
-| Challenge | Fixture |
+| Contest card | Live contests API; hide if empty |
 | Filter chips | Removed |
 
 ---
@@ -300,7 +300,7 @@ When `window` ships, Home must keep calling trending **without** `all` (or expli
 - [x] Top Creators ← featured API  
 - [x] Top Songs ← `window=all`  
 - [x] Discover playlists section  
-- [x] Keep Challenge fixture  
+- [x] Contest card via contests API  
 - [x] Play with real UUIDs + `mixUrl`  
 - [x] Remove Explore fixtures for replaced rails  
 - [x] Section skeleton / error / retry (Home pattern)  
@@ -315,9 +315,8 @@ When `window` ships, Home must keep calling trending **without** `all` (or expli
 
 ## 12. Non-goals reminder
 
-- Not Search Results / catalog search UI  
+- Not Search Results / catalog search UI (Search has its own doc)  
 - Not genre filters on Explore  
-- Not Challenge backend  
 - Not Made for you on Explore  
 - Not 30d trending duplication on Explore  
 - Not “View all” destinations without screens  
@@ -326,14 +325,8 @@ When `window` ships, Home must keep calling trending **without** `all` (or expli
 
 ## 13. Code review notes
 
-Baseline **2026-11-21:**
-
-- `explore-screen.tsx` uses fixtures for hero / rising; shared sections fall back to fixture data; filter chips present; two track rails both fixture; Challenge fixture.  
-- Discover already has featured + 30d trending + made-for-you; **no** `window=all`, rising, or discover playlists yet.  
-- Search route exists separately under Explore stack.
-
-Shipped **2026-11-26:**
+Shipped:
 
 - Backend: `window=30d|all` on trending; `GET /api/discover/artists/rising`; `GET /api/discover/playlists`; OpenAPI + unit tests.  
-- App: Explore wired to live rails; filter chips / View all / 30d Trending Now removed; hero carousel (10s, pause off-screen); section skeletons/errors like Home; Contest fixture kept; Search bar unchanged.  
-- API smoke against local backend returned live “Test audio” / rising Extra User / QA public playlist. Device UI E2E still recommended before marking fully verified.
+- App: Explore wired to live rails; filter chips / View all / 30d Trending Now removed; hero carousel (10s, pause off-screen); section skeletons/errors like Home; live Contest card; Search bar → search feature.  
+- Device UI E2E still recommended for polish.

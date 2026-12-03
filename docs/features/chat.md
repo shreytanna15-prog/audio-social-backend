@@ -10,7 +10,7 @@
 
 ## 1. Goal
 
-Wire the existing Messages / Requests / Conversation UI (today fixtures) to real APIs and live delivery:
+Keep Messages / Requests / Conversation UI on real APIs and live delivery:
 
 1. User A sends a **message request** to User B (required even if they follow each other)
 2. B sees it under **Requests** → Accept or Decline

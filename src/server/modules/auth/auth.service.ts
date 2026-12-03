@@ -16,19 +16,33 @@ type AuthResponse = {
     tokens: Tokens;
 };
 
+function normalizeEmail(email: string): string {
+    return email.trim().toLowerCase();
+}
+
 class AuthService {
     public async login(payload: LoginSchema): Promise<AuthResponse> {
-        const user = await userService.findByEmail(payload.email);
+        const email = normalizeEmail(payload.email);
+        await this.assertLoginNotLocked(email);
+
+        const user = await userService.findByEmail(email);
 
         if (!user) {
+            await this.recordFailedLogin(email);
             throw new AppError("Invalid credentials", 401, "UNAUTHORIZED");
         }
 
-        const isPasswordValid = await comparePassword(payload.password, user.password);
+        const isPasswordValid = await comparePassword(
+            payload.password,
+            user.password
+        );
 
         if (!isPasswordValid) {
+            await this.recordFailedLogin(email);
             throw new AppError("Invalid credentials", 401, "UNAUTHORIZED");
         }
+
+        await prisma.loginThrottle.deleteMany({ where: { email } });
 
         const { password, ...userResponse } = user;
         const tokens = await this.generateTokens(user.id);
@@ -79,6 +93,63 @@ class AuthService {
         const tokens = await this.generateTokens(user.id);
 
         return { ...tokens };
+    }
+
+    public async checkUsernameAvailable(
+        username: string
+    ): Promise<{ username: string; available: boolean }> {
+        const existing = await userService.findByUsername(username);
+        return { username, available: !existing };
+    }
+
+    private async assertLoginNotLocked(email: string): Promise<void> {
+        const row = await prisma.loginThrottle.findUnique({ where: { email } });
+        if (!row?.lockedUntil) {
+            return;
+        }
+        if (row.lockedUntil.getTime() > Date.now()) {
+            throw new AppError(
+                "Too many failed login attempts. Try again later.",
+                429,
+                "LOGIN_LOCKED"
+            );
+        }
+        await prisma.loginThrottle.delete({ where: { email } });
+    }
+
+    private async recordFailedLogin(email: string): Promise<void> {
+        const { maxAttempts, lockMs } = AUTH_CONFIG.loginThrottle;
+        const existing = await prisma.loginThrottle.findUnique({
+            where: { email },
+        });
+
+        if (!existing) {
+            await prisma.loginThrottle.create({
+                data: { email, attempts: 1 },
+            });
+            return;
+        }
+
+        const attempts = existing.attempts + 1;
+        if (attempts >= maxAttempts) {
+            await prisma.loginThrottle.update({
+                where: { email },
+                data: {
+                    attempts,
+                    lockedUntil: new Date(Date.now() + lockMs),
+                },
+            });
+            throw new AppError(
+                "Too many failed login attempts. Try again later.",
+                429,
+                "LOGIN_LOCKED"
+            );
+        }
+
+        await prisma.loginThrottle.update({
+            where: { email },
+            data: { attempts },
+        });
     }
 
     private async generateTokens(userId: string): Promise<Tokens> {

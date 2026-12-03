@@ -4,7 +4,7 @@ import { env } from "@/server/config/env";
 import { AUTH_CONFIG } from "@/server/constants/auth.config";
 import { sendOtpEmail } from "@/server/lib/email";
 import { generateJwtToken, verifyJwtToken } from "@/server/lib/jwt";
-import { generatePasswordHash } from "@/server/lib/password";
+import { comparePassword, generatePasswordHash } from "@/server/lib/password";
 import { AppError } from "@/server/utils/global-error";
 import { userService } from "@/server/modules/user/user.service";
 import type {
@@ -154,6 +154,7 @@ class PasswordResetService {
                 sub: user.id,
                 email,
                 purpose: RESET_PURPOSE,
+                prv: user.passwordResetVersion,
             },
             env.JWT_ACCESS_SECRET,
             AUTH_CONFIG.jwtExpiry.passwordReset
@@ -173,7 +174,8 @@ class PasswordResetService {
         if (
             !decoded?.sub ||
             decoded.purpose !== RESET_PURPOSE ||
-            typeof decoded.email !== "string"
+            typeof decoded.email !== "string" ||
+            typeof decoded.prv !== "number"
         ) {
             throw new AppError(
                 "Invalid or expired reset token",
@@ -191,10 +193,33 @@ class PasswordResetService {
             );
         }
 
+        if (decoded.prv !== user.passwordResetVersion) {
+            throw new AppError(
+                "Invalid or expired reset token",
+                401,
+                "UNAUTHORIZED"
+            );
+        }
+
+        const isSamePassword = await comparePassword(
+            payload.password,
+            user.password
+        );
+        if (isSamePassword) {
+            throw new AppError(
+                "Choose a different password than your current one.",
+                400,
+                "PASSWORD_REUSED"
+            );
+        }
+
         const passwordHash = await generatePasswordHash(payload.password);
         await prisma.user.update({
             where: { id: user.id },
-            data: { password: passwordHash },
+            data: {
+                password: passwordHash,
+                passwordResetVersion: { increment: 1 },
+            },
         });
 
         return { ok: true };

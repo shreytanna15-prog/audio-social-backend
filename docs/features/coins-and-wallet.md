@@ -2,8 +2,8 @@
 
 **Audience:** teammates and AI agents implementing the virtual coin wallet, transaction ledger, and admin grant features end-to-end.  
 **Repos:** backend (`audio-social-backend`) + mobile app (`audio-social-app`).  
-**Status:** `Done` (ledger + wallet v1) - Append-only coin ledger, `User.coinBalance`, admin grant/audit APIs, `creditCoins` for Contests, and private mobile Wallet screen.  
-**Next (planned):** Admin portal Coins UI (grant + ledger) - see section 9 below and [`./admin-panel.md`](./admin-panel.md). Then contest receive UX - [`./contest-rewards-ux.md`](./contest-rewards-ux.md).  
+**Status:** `Done` - Append-only coin ledger, `User.coinBalance`, admin grant/audit APIs, `creditCoins` for Contests, private mobile Wallet screen, and admin Coins UI (grant + ledger). Contest receive UX shipped in [`./contest-rewards-ux.md`](./contest-rewards-ux.md).  
+**Optional polish:** show `coinBalance` on `/admin/users/[id]` (see section 9).  
 **Do not** invent Prisma models or alternate APIs; read `prisma/schema.prisma` and this doc.
 
 **Related docs:** [`../project-context.md`](../project-context.md), [`./admin.md`](./admin.md), [`./admin-panel.md`](./admin-panel.md), [`./contests.md`](./contests.md), [`./contest-rewards-ux.md`](./contest-rewards-ux.md)
@@ -69,7 +69,7 @@ flowchart TD
 - Cashing out / withdrawing coins for fiat money.
 - Peer-to-peer tipping between users.
 - In-app purchase (IAP) integration with Apple StoreKit or Google Play Billing.
-- Admin portal Coins pages (planned next; APIs already shipped - see section 9).
+- Admin Coins UI is shipped (see section 9); optional user-detail `coinBalance` polish remains open.
 
 ---
 
@@ -81,7 +81,7 @@ flowchart TD
 4. **Strictly Private:** A user's coin balance and transaction history are private financial data. They are **never** exposed on public artist profiles (`GET /api/users/:id`), public search, or feed cards.
 5. **Admin Isolation:** Manual grants can only be issued by the authenticated Super Admin via `POST /api/admin/coins/grant` using `withAdminAuth`.
 6. **Running Balance Snapshot:** Every ledger row stores `balanceAfter` at the moment of execution for instant reconciliation and fraud prevention.
-7. **Contest payout UX (planned):** Contest coins remain **auto-credit** into spendable balance (no claimable pending state). Receive moment, notifications, celebration, `prizeNote` privacy, and public wins medals are specified in [`./contest-rewards-ux.md`](./contest-rewards-ux.md) — do not invent a Claim ledger without updating that doc.
+7. **Contest payout UX (shipped):** Contest coins remain **auto-credit** into spendable balance (no claimable pending state). Receive moment, notifications, celebration, `prizeNote` privacy, and public wins medals are in [`./contest-rewards-ux.md`](./contest-rewards-ux.md) — do not invent a Claim ledger without updating that doc.
 
 ---
 
@@ -358,11 +358,11 @@ export const walletService = new WalletService();
 
 ---
 
-## 9. Admin portal Coins UI (planned)
+## 9. Admin portal Coins UI (shipped)
 
-**Priority:** Build this **before** contest-rewards UX so ops can grant and inspect credits without Prisma Studio.
+**Shipped:** Sidebar Coins + ledger + grant screens. Contest-rewards UX depends on this path and is also shipped.
 
-**APIs already exist** (no new backend required for v1 of this UI):
+**APIs** (no new backend required for this UI):
 
 | Method | Path | UI use |
 |--------|------|--------|

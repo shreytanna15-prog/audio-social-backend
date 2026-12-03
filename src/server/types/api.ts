@@ -19,6 +19,8 @@ const STATUS_CODE = {
   OTP_EXPIRED: 400,
   OTP_LOCKED: 429,
   RESEND_COOLDOWN: 429,
+  LOGIN_LOCKED: 429,
+  PASSWORD_REUSED: 400,
 } as const;
 
 export type StatusCodeType = keyof typeof STATUS_CODE;

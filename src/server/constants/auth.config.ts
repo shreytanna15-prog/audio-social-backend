@@ -25,4 +25,8 @@ export const AUTH_CONFIG = {
         resendCooldownMs: 120 * 1000,
         maxAttempts: 5,
     },
+    loginThrottle: {
+        maxAttempts: 5,
+        lockMs: 15 * 60 * 1000,
+    },
 } as const;
