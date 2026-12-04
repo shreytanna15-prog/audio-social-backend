@@ -28,6 +28,11 @@ export const QUERY_REGISTRY = {
         transactions: (params?: Record<string, unknown>) =>
             ["admin", "coins", "transactions", params] as const,
     },
+    beats: {
+        list: (params?: Record<string, unknown>) =>
+            ["admin", "beats", "list", params] as const,
+        detail: (id: string) => ["admin", "beats", id] as const,
+    },
 } as const;
 
 export const MUTATION_REGISTRY = {
@@ -43,5 +48,16 @@ export const MUTATION_REGISTRY = {
     },
     coins: {
         grant: ["admin", "coins", "grant"] as const,
+    },
+    beats: {
+        create: ["admin", "beats", "create"] as const,
+        createWithMedia: ["admin", "beats", "create-with-media"] as const,
+        update: ["admin", "beats", "update"] as const,
+        updateWithMedia: ["admin", "beats", "update-with-media"] as const,
+        archive: ["admin", "beats", "archive"] as const,
+        unarchive: ["admin", "beats", "unarchive"] as const,
+        delete: ["admin", "beats", "delete"] as const,
+        uploadAudio: ["admin", "beats", "upload-audio"] as const,
+        uploadCover: ["admin", "beats", "upload-cover"] as const,
     },
 } as const;

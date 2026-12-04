@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coins, LayoutDashboard, Trophy, Users } from "lucide-react";
+import {
+    Coins,
+    LayoutDashboard,
+    Music2,
+    Trophy,
+    Users,
+} from "lucide-react";
 import { VibeOGramLogo } from "@/admin/components/brand/vibeogram-logo";
 import { cn } from "@/admin/lib/cn";
 
@@ -10,6 +16,7 @@ const NAV = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
     { href: "/admin/users", label: "Users", icon: Users, exact: false },
     { href: "/admin/contests", label: "Contests", icon: Trophy, exact: false },
+    { href: "/admin/beats", label: "Beats", icon: Music2, exact: false },
     { href: "/admin/coins", label: "Coins", icon: Coins, exact: false },
 ] as const;
 

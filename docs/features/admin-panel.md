@@ -60,6 +60,10 @@ flowchart TB
 
 Sidebar **Contests** and routes `/admin/contests`, `/admin/contests/new`, `/admin/contests/[id]`, `/admin/contests/[id]/edit`. Specs live in [`./contests.md`](./contests.md) - do not duplicate here.
 
+### Later: Beats catalog (shipped)
+
+Sidebar **Beats** and routes `/admin/beats`, `/admin/beats/new`, `/admin/beats/[id]`, `/admin/beats/[id]/edit`. Specs live in [`./beats-catalog.md`](./beats-catalog.md).
+
 ### Later: Coins UI (shipped)
 
 Sidebar **Coins** and screens calling wallet admin APIs (no new ledger rules). Full locks in [`./coins-and-wallet.md`](./coins-and-wallet.md) section 9.

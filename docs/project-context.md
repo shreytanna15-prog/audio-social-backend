@@ -82,6 +82,8 @@ Agents must trust, in order:
 | [`docs/features/explore.md`](./features/explore.md)                                     | Explore body: all-time tops, rising, featured, public playlists, contests          |
 | [`docs/features/taste-and-recommendations.md`](./features/taste-and-recommendations.md) | preferredGenres + TrackPlay heuristic + Made for you tracks                        |
 | [`docs/features/contests.md`](./features/contests.md)                                   | Contests + admin UI (placement/payout modes, cancel, confirm/auto coin prizes)     |
+| [`docs/features/studio-audio-settings.md`](./features/studio-audio-settings.md)         | Studio share format, selected-layer time shift, Safe Mode Apply (app-only)         |
+| [`docs/features/beats-catalog.md`](./features/beats-catalog.md)                         | Admin audio library + studio Browse Beats (Instagram-style picker)                 |
 | [`docs/features/_TEMPLATE.md`](./features/_TEMPLATE.md)                                 | Template for new / rewritten guides                                                |
 
 Update **this file** when product direction or cross-cutting status changes. Update **feature docs** when a module's rules/APIs change.
@@ -282,6 +284,8 @@ Status is approximate (~app **70-80%** overall). Nothing is fully finalized; exp
 | Contests | Done | Admin/user APIs + `/admin/contests*` + mobile + Home/Explore cards - [`contests.md`](./features/contests.md) |
 | Contest rewards UX | Done | Notifications, celebration, wallet polish, public wins - [`contest-rewards-ux.md`](./features/contest-rewards-ux.md) |
 | Tanpura (studio) | Done | App studio module shipped (local engine/UI); polish as needed |
+| Studio audio settings | Done | Share format, time shift, Safe Mode Apply - [`studio-audio-settings.md`](./features/studio-audio-settings.md) |
+| Beats catalog | Done | Admin audio library + studio Browse Beats - [`beats-catalog.md`](./features/beats-catalog.md) |
 | Coins / wallet | Done | Ledger + grant APIs + mobile `/wallet` + admin Coins UI - [`coins-and-wallet.md`](./features/coins-and-wallet.md) |
 | Admin Coins UI | Done | Grant + ledger at `/admin/coins*` (optional user-detail `coinBalance` polish open) |
 | Subscriptions + payments | Deferred | Not started |
@@ -325,7 +329,7 @@ Status is approximate (~app **70-80%** overall). Nothing is fully finalized; exp
 3. Prefer **small diffs**; match existing module patterns (`service` + Zod + `route().use(withAuth)` on backend; feature `api/hooks` on app).
 4. Comments in code: only non-obvious **why** (see `.cursor/rules/comments.mdc` / AGENTS guidance).
 5. Do **not** casually rewrite Superpowered, effect presets, or native audio patches.
-6. Do **not** start Payments unless explicitly requested (or their feature doc is the active task). Admin, Coins/wallet, Contests, contest rewards UX, Tanpura, Notifications, Search, Home, and Explore already shipped - do not re-defer them.
+6. Do **not** start Payments unless explicitly requested (or their feature doc is the active task). Admin, Coins/wallet, Contests, contest rewards UX, Tanpura, Studio audio settings, Beats catalog, Notifications, Search, Home, and Explore already shipped - do not re-defer them.
 7. Feature API tables belong in feature docs; keep this file as the map + status + decisions.
 8. When shipping a cross-cutting change, **update this doc's status table** and the feature doc in the same PR/session when practical.
 9. Other developers' work may be incomplete or wrong - verify against docs; fix rather than invent parallel systems.
@@ -364,4 +368,4 @@ Always re-check code against docs before assuming a checkbox is literally comple
 | Auth gains OAuth/social login             | §3.1 + this decisions list                       |
 | Architecture skills land                  | §2 + §8 pointer                                  |
 
-**Last aligned with codebase:** 2026-12-03 (status table, domain summary, and feature index refreshed against shipped Contests / Coins / rewards UX / Feed / Notifications / admin portal).
+**Last aligned with codebase:** 2026-12-04 (status table + feature index include Beats catalog; Contests / Coins / Feed / Notifications / admin portal / Studio audio settings).

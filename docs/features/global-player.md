@@ -60,7 +60,7 @@ flowchart TD
 ### Out of scope
 
 - **Shuffle toggle** (explicitly excluded for this phase; playback follows queue order).
-- **Lyrics display** (handled in separate pipeline: `docs/pipeline/lyrics-beats.md`).
+- **Lyrics display** (deferred; see `docs/pipeline/lyrics-beats.md`).
 - **Offline audio downloads** (stream only from object storage).
 - **Stems playback** (player streams `mixPath` bounce only, never layer stems).
 

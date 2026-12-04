@@ -63,13 +63,13 @@ export function GrantCoinsForm() {
             />
 
             {result !== null ? (
-                <div className="flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-4 py-3 text-sm text-foreground">
+                <div className="mx-auto flex max-w-xl items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-4 py-3 text-sm text-foreground">
                     <Check className="h-4 w-4 text-primary" />
                     Coins granted. New balance: {result}.
                 </div>
             ) : null}
 
-            <div className="max-w-xl space-y-5 rounded-2xl border border-border bg-card p-5">
+            <div className="mx-auto max-w-xl space-y-5 rounded-2xl border border-border bg-card p-5">
                 <div className="space-y-1.5">
                     <Label>User</Label>
                     {selected ? (

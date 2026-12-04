@@ -5,7 +5,7 @@
 | [`project-context.md`](./project-context.md) | Living product + architecture map for agents and leads |
 | [`features/`](./features/) | Feature assignment / implementation guides for teammates |
 | [`qa/`](./qa/) | QA snapshots (may lag product status; prefer feature docs + code) |
-| [`pipeline/`](./pipeline/) | Studio pipeline notes (lyrics/beats, extra options) |
+| [`pipeline/`](./pipeline/) | Deferred pipeline notes (lyrics; beats → features) |
 
 **Workflow:** decide architecture in a feature guide under `features/` → teammates implement against it → update that guide’s task checkboxes and status header when code lands. Keep `project-context.md` high-level (status table + links).
 
@@ -35,3 +35,5 @@ Feature guides (status vs code as of 2026-12-03):
 | [`features/admin-panel.md`](./features/admin-panel.md) | Done (v1 + Contests + Coins) |
 | [`features/global-player.md`](./features/global-player.md) | Partial (device QA open) |
 | [`features/feed.md`](./features/feed.md) | In Progress (device E2E open) |
+| [`features/studio-audio-settings.md`](./features/studio-audio-settings.md) | Done |
+| [`features/beats-catalog.md`](./features/beats-catalog.md) | Done |

@@ -77,3 +77,15 @@ export function buildChatVoiceNotePath(
 ): string {
     return `${buildChatPrefix(userId, conversationId)}/${messageId}.${STORAGE_CONFIG.chat.extension}`;
 }
+
+export function buildBeatPrefix(beatId: string): string {
+    return `catalog/beats/${beatId}`;
+}
+
+export function buildBeatAudioPath(beatId: string, extension: string): string {
+    return `${buildBeatPrefix(beatId)}/audio.${normalizeExtension(extension)}`;
+}
+
+export function buildBeatCoverPath(beatId: string, extension: string): string {
+    return `${buildBeatPrefix(beatId)}/cover.${normalizeExtension(extension)}`;
+}
