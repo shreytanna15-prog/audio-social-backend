@@ -72,6 +72,7 @@ export type TrackListItem = {
     isLiked: boolean;
     /** Present when the owner has an active FeedClip for this track. */
     feedClipId: string | null;
+    hasLyrics: boolean;
     publishedAt: string | null;
     createdAt: string;
 };
@@ -91,6 +92,7 @@ export type PublishedTrackItem = {
     likeCount: number;
     isLiked: boolean;
     commentCount: number;
+    hasLyrics: boolean;
     publishedAt: string | null;
     createdAt: string;
 };
@@ -111,6 +113,7 @@ export type PublicTrackDetail = {
     playCount: number;
     likeCount: number;
     commentCount: number;
+    hasLyrics: boolean;
     isLiked: boolean;
     artist: {
         id: string;
@@ -154,13 +157,17 @@ export type TrackDetail = {
     likeCount: number;
     isLiked: boolean;
     commentCount: number;
+    hasLyrics: boolean;
     publishedAt: string | null;
     createdAt: string;
     updatedAt: string;
     layers: TrackLayerDetail[];
 };
 
-type TrackWithLayers = Track & { layers: TrackLayer[] };
+type TrackWithLayers = Track & {
+    layers: TrackLayer[];
+    lyrics?: { trackId: string } | null;
+};
 
 class TrackService {
     public async createUploadUrls(
@@ -362,6 +369,7 @@ class TrackService {
             orderBy: { createdAt: "desc" },
             include: {
                 feedClip: { select: { id: true } },
+                lyrics: { select: { trackId: true } },
             },
         });
 
@@ -371,7 +379,12 @@ class TrackService {
         );
         return Promise.all(
             tracks.map((track) =>
-                this.toListItem(track, liked.has(track.id), track.feedClip?.id ?? null)
+                this.toListItem(
+                    track,
+                    liked.has(track.id),
+                    track.feedClip?.id ?? null,
+                    Boolean(track.lyrics)
+                )
             )
         );
     }
@@ -384,6 +397,7 @@ class TrackService {
             where: { id: trackId, userId },
             include: {
                 layers: { orderBy: { sortIndex: "asc" } },
+                lyrics: { select: { trackId: true } },
             },
         });
 
@@ -392,7 +406,11 @@ class TrackService {
         }
 
         const liked = await this.likedTrackIds(userId, [track.id]);
-        return this.toDetail(track, liked.has(track.id));
+        return this.toDetail(
+            track,
+            liked.has(track.id),
+            Boolean(track.lyrics)
+        );
     }
 
     public async deleteTrack(
@@ -691,10 +709,17 @@ class TrackService {
                 keywords: payload.keywords,
                 publishedAt: track.publishedAt ?? new Date(),
             },
+            include: {
+                lyrics: { select: { trackId: true } },
+            },
         });
 
         const liked = await this.likedTrackIds(userId, [updated.id]);
-        return this.toPublishedItem(updated, liked.has(updated.id));
+        return this.toPublishedItem(
+            updated,
+            liked.has(updated.id),
+            Boolean(updated.lyrics)
+        );
     }
 
     public async unpublishTrack(
@@ -779,6 +804,7 @@ class TrackService {
                         avatarPath: true,
                     },
                 },
+                lyrics: { select: { trackId: true } },
             },
         });
 
@@ -814,6 +840,7 @@ class TrackService {
             playCount: track.playCount,
             likeCount: track.likeCount,
             commentCount: track.commentCount,
+            hasLyrics: Boolean(track.lyrics),
             isLiked: liked.has(track.id),
             artist: {
                 id: track.user.id,
@@ -835,6 +862,9 @@ class TrackService {
                 status: TrackStatus.PUBLISHED,
             },
             orderBy: { publishedAt: "desc" },
+            include: {
+                lyrics: { select: { trackId: true } },
+            },
         });
 
         const liked = await this.likedTrackIds(
@@ -843,7 +873,11 @@ class TrackService {
         );
         return Promise.all(
             tracks.map((track) =>
-                this.toPublishedItem(track, liked.has(track.id))
+                this.toPublishedItem(
+                    track,
+                    liked.has(track.id),
+                    Boolean(track.lyrics)
+                )
             )
         );
     }
@@ -888,7 +922,8 @@ class TrackService {
 
     private async toPublishedItem(
         track: Track,
-        isLiked: boolean
+        isLiked: boolean,
+        hasLyrics = false
     ): Promise<PublishedTrackItem> {
         const [mixUrl, coverUrl] = await Promise.all([
             track.mixPath
@@ -914,6 +949,7 @@ class TrackService {
             likeCount: track.likeCount,
             isLiked,
             commentCount: track.commentCount,
+            hasLyrics,
             publishedAt: track.publishedAt?.toISOString() ?? null,
             createdAt: track.createdAt.toISOString(),
         };
@@ -1057,7 +1093,8 @@ class TrackService {
     private async toListItem(
         track: Track,
         isLiked: boolean,
-        feedClipId: string | null = null
+        feedClipId: string | null = null,
+        hasLyrics = false
     ): Promise<TrackListItem> {
         const [mixUrl, coverUrl] = await Promise.all([
             this.createSignedUrl(track.mixPath),
@@ -1077,6 +1114,7 @@ class TrackService {
             likeCount: track.likeCount,
             isLiked,
             feedClipId,
+            hasLyrics,
             publishedAt: track.publishedAt?.toISOString() ?? null,
             createdAt: track.createdAt.toISOString(),
         };
@@ -1084,7 +1122,8 @@ class TrackService {
 
     private async toDetail(
         track: TrackWithLayers,
-        isLiked: boolean
+        isLiked: boolean,
+        hasLyrics = false
     ): Promise<TrackDetail> {
         const [mixUrl, coverUrl] = await Promise.all([
             this.createSignedUrl(track.mixPath),
@@ -1131,6 +1170,7 @@ class TrackService {
             likeCount: track.likeCount,
             isLiked,
             commentCount: track.commentCount,
+            hasLyrics,
             publishedAt: track.publishedAt?.toISOString() ?? null,
             createdAt: track.createdAt.toISOString(),
             updatedAt: track.updatedAt.toISOString(),

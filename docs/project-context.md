@@ -67,6 +67,7 @@ Agents must trust, in order:
 | [`docs/features/playlists-and-albums.md`](./features/playlists-and-albums.md)           | Playlists + albums                                                                 |
 | [`docs/features/library-saves.md`](./features/library-saves.md)                         | Liked Songs + save playlist/album                                                  |
 | [`docs/features/track-comments.md`](./features/track-comments.md)                       | Comments, 1-level replies, comment likes                                           |
+| [`docs/features/lyrics.md`](./features/lyrics.md)                                       | Owner tap-to-sync lyrics + Now Playing Lyrics\|Comments dock                       |
 | [`docs/features/follow.md`](./features/follow.md)                                       | Follow + public profile + follower lists + contest wins on profile                 |
 | [`docs/features/search.md`](./features/search.md)                                       | Instagram-like Search (Recent / Music / Artists)                                   |
 | [`docs/features/edit-profile.md`](./features/edit-profile.md)                           | Profile text + avatar/cover                                                        |
@@ -272,6 +273,7 @@ Status is approximate (~app **70-80%** overall). Nothing is fully finalized; exp
 | Playlists & albums | Done | Detail + edit shipped - [`playlists-and-albums.md`](./features/playlists-and-albums.md) |
 | Liked Songs + save playlist/album | Done | APIs + Saved tab - [`library-saves.md`](./features/library-saves.md) |
 | Track comments | Done | APIs + Now Playing - [`track-comments.md`](./features/track-comments.md) |
+| Track lyrics | Done | Owner edit + APIs + player dock - [`lyrics.md`](./features/lyrics.md) |
 | Follow + public profile | Done | Includes public contest wins - [`follow.md`](./features/follow.md) |
 | Search (Explore) | Done | Instagram-like UX + Music API - [`search.md`](./features/search.md) |
 | Chat | Done (core) | `docs/features/chat.md`; Worker deploy + env; block users later |

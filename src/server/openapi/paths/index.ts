@@ -4,6 +4,7 @@ import "@/server/openapi/paths/tracks.paths";
 import "@/server/openapi/paths/likes.paths";
 import "@/server/openapi/paths/saves.paths";
 import "@/server/openapi/paths/comments.paths";
+import "@/server/openapi/paths/lyrics.paths";
 import "@/server/openapi/paths/projects.paths";
 import "@/server/openapi/paths/playlists.paths";
 import "@/server/openapi/paths/albums.paths";

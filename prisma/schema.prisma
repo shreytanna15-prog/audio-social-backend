@@ -147,11 +147,22 @@ model Track {
   notifications  Notification[]
   feedClip       FeedClip?
   contestEntries ContestEntry[]
+  lyrics         TrackLyrics?
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([userId, status])
   @@index([userId, storageState])
   @@index([status, publishedAt(sort: Desc)])
+}
+
+/// Owner-pasted lyric lines with optional tap-sync timestamps (1:1 with Track).
+model TrackLyrics {
+  trackId   String   @id @db.Uuid
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  /// { text: string; timeMs: number | null }[]
+  lines     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 /// Top-level or 1-level reply on a PUBLISHED track. Hard-delete; parent delete cascades replies.

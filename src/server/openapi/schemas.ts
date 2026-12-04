@@ -130,6 +130,7 @@ export const trackListItemSchema = registry.register(
         likeCount: z.number().int(),
         isLiked: z.boolean(),
         feedClipId: z.uuid().nullable(),
+        hasLyrics: z.boolean(),
         publishedAt: z.iso.datetime().nullable(),
         createdAt: z.iso.datetime(),
     })
@@ -173,6 +174,7 @@ export const trackDetailSchema = registry.register(
         likeCount: z.number().int(),
         isLiked: z.boolean(),
         commentCount: z.number().int(),
+        hasLyrics: z.boolean(),
         publishedAt: z.iso.datetime().nullable(),
         createdAt: z.iso.datetime(),
         updatedAt: z.iso.datetime(),
@@ -197,6 +199,7 @@ export const publishedTrackItemSchema = registry.register(
         likeCount: z.number().int(),
         isLiked: z.boolean(),
         commentCount: z.number().int(),
+        hasLyrics: z.boolean(),
         publishedAt: z.iso.datetime().nullable(),
         createdAt: z.iso.datetime(),
     })
@@ -219,6 +222,7 @@ export const publicTrackDetailSchema = registry.register(
         playCount: z.number().int(),
         likeCount: z.number().int(),
         commentCount: z.number().int(),
+        hasLyrics: z.boolean(),
         isLiked: z.boolean(),
         artist: z.object({
             id: z.uuid(),
@@ -478,6 +482,41 @@ export const deleteCommentSuccessResponseSchema = successResponseSchema(
 export const commentLikeSuccessResponseSchema = successResponseSchema(
     commentLikeDataSchema,
     "CommentLikeSuccessResponse"
+);
+
+export const trackLyricsLineSchema = registry.register(
+    "TrackLyricsLine",
+    z.object({
+        text: z.string(),
+        timeMs: z.number().int().nullable(),
+    })
+);
+
+export const trackLyricsSchema = registry.register(
+    "TrackLyrics",
+    z.object({
+        trackId: z.uuid(),
+        lines: z.array(trackLyricsLineSchema),
+        synced: z.boolean(),
+        updatedAt: z.iso.datetime(),
+    })
+);
+
+export const deleteTrackLyricsDataSchema = registry.register(
+    "DeleteTrackLyricsData",
+    z.object({
+        trackId: z.uuid(),
+    })
+);
+
+export const trackLyricsSuccessResponseSchema = successResponseSchema(
+    trackLyricsSchema,
+    "TrackLyricsSuccessResponse"
+);
+
+export const deleteTrackLyricsSuccessResponseSchema = successResponseSchema(
+    deleteTrackLyricsDataSchema,
+    "DeleteTrackLyricsSuccessResponse"
 );
 
 export const projectSummarySuccessResponseSchema = successResponseSchema(
